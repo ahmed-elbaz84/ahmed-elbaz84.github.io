@@ -167,8 +167,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--pri)}
   <div id="done">
     <div>✅ الفيديو جاهز!</div>
     <div class="btns">
-      <button class="btn" id="share">📤 ابعتيه / انشريه</button>
-      <a class="btn alt" id="dl" download>⬇️ احفظيه</a>
+      <button class="btn" id="share">📤 ابعتيه / احفظيه</button>
+      <a class="btn alt" id="dl" download>⬇️ نزّليه</a>
     </div>
   </div>
 </section>
@@ -476,7 +476,14 @@ function run(record){
 function finish(b){
   blob=b;const ext=b.type.includes('mp4')?'mp4':'webm',nm=(data().name||'اعلان').replace(/[\\/:*?"<>|]/g,'').slice(0,40);
   file=new File([b],`اعلان ${nm}.${ext}`,{type:b.type});
-  const a=$('dl');if(a.href)URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(b);a.download=file.name;
+  // Samsung Internet can't save blob: links ("Failed to download"), so the video is served from a
+  // real address under the app, answered by the service worker; blob: is only the fallback.
+  const a=$('dl'),safe=`ad-${new Date().toISOString().slice(0,19).replace(/\D/g,'')}.${ext}`;
+  if(a.href&&a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.download=safe;a.href=URL.createObjectURL(b);
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){
+    const u=new URL('__video/'+safe,location.href).href;
+    caches.open('promo-video').then(c=>c.keys().then(ks=>Promise.all(ks.map(k=>c.delete(k)))).then(()=>c.put(u,new Response(b,{headers:{'content-type':b.type,'content-length':String(b.size),'content-disposition':`attachment; filename="${safe}"`}})))).then(()=>{a.href=u;a.removeAttribute('download')}).catch(()=>{});
+  }
   $('done').style.display='block';$('status').textContent=ext==='webm'?'الفيديو اتعمل بصيغة webm. لو الواتساب ما قبلوش، افتحي البرنامج من Chrome وجربي تاني.':'';
   $('share').style.display=navigator.canShare&&navigator.canShare({files:[file]})?'':'none';
   $('done').scrollIntoView({behavior:'smooth',block:'center'});

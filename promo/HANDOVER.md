@@ -25,3 +25,10 @@
 - `voiceToText()`: الصوت بيتحوّل لـ 16kHz mono (`audio16k`)، وبعدين Worker (module من Blob) بيحمّل `@huggingface/transformers@4.3.2` (`transformers.min.js` من jsdelivr) وموديل `Xenova/whisper-small` (`dtype:'q8'`، wasm، `language:'arabic'`، `chunk_length_s:30`). الموديل حوالي 250 ميجا، بيتحمّل مرة واحدة وبيتحفظ في كاش المتصفح. وبعد أول تحميل ناجح بيتحفظ `promo_asr_ready` في localStorage، فما بيسألش عن الواي فاي تاني.
 - قبل أول تحميل بيطلب موافقتها (واي فاي). وبعد التفريغ بيعرض الكلام ويسأل «صح، كمّل» (← `userText`) أو «هصلّحه» (← خانة الكتابة).
 - **اتجرّب:** فك الصوت (ogg/opus)، وتشغيل الـ Worker والمكتبة، وإن أي فشل بيطلع رسالة واضحة. **ما اتجرّبش التفريغ نفسه**، لأن huggingface.co مقفول في بيئة Claude. أول تجربة حقيقية هتبقى على موبايل المالك. لو الدقة ضعيفة، ممكن تجربة `onnx-community/whisper-large-v3-turbo` (أتقل بكتير) أو خدمة مدفوعة.
+
+## إصلاح التنزيل على Samsung Internet (`promo-v4`)
+- المالك جرّب من Samsung Internet (التطبيق متثبّت) وظهر إشعار «إعلاني · Failed to download». السبب إن Samsung Internet ما بيعرفش يحفظ لينكات `blob:`.
+- دلوقتي الفيديو بيتحط في كاش `promo-video` على عنوان حقيقي `__video/ad-<الوقت>.mp4` (اسم إنجليزي من غير مسافات)، والـ SW بيرد عليه بـ `content-disposition: attachment`. **ما ينفعش يبقى على اللينك `download` attribute**، لأنه بيخلّي Chromium يتخطى الـ SW والتنزيل يتلغي (اتجرّب كده). و`blob:` بقى احتياطي بس لو مفيش SW.
+- الـ activate في `sw.js` بقى يمسح كاشات `promo-v*` بس، علشان `promo-share` و`promo-video` ما يتمسحوش.
+- زرار المشاركة بقى اسمه «📤 ابعتيه / احفظيه» والتنزيل «⬇️ نزّليه».
+- اتجرّب في Playwright: الملف نزل كامل بنفس الحجم. **ما اتجرّبش على Samsung Internet نفسه.**
