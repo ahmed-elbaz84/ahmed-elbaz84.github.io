@@ -613,7 +613,7 @@ async function addFiles(files,quiet){
   for(const f of files){const ty=f.type||'';
     if(ty.startsWith('image/')){if(S.photos.length<8){try{S.photos.push(await loadImg(f,1600));imgs++}catch(e){}}}
     else if(ty.startsWith('audio/')||/\.(opus|ogg|m4a|mp3|aac|wav|amr)$/i.test(f.name||'')){const au=document.createElement('audio');au.controls=true;au.src=URL.createObjectURL(f);bubble('me',au);
-      say('وصلتني الرسالة الصوتية 🎧\nلسه مش بقدر أسمعها لوحدي، فشغّليها وقوليلي اللي فيها بزرار المايك 🎤، أو اكتبيه.',[['🎤 هقولها',()=>$('mic').click()]])}
+      say('وصلتني الرسالة الصوتية 🎧',[['📝 حوّليها لكلام',()=>voiceToText(f)],['🎤 هقولها أنا',()=>$('mic').click()]])}
     else if(ty.startsWith('video/'))say('الفيديوهات لسه مش بتدخل في الإعلان، ابعتي صور بدالها 📷');
   }
   if(imgs){thumbs();refresh();onPhotos(quiet)}
@@ -621,6 +621,59 @@ async function addFiles(files,quiet){
 $('attach').onchange=async e=>{A.started=true;await addFiles([...e.target.files]);e.target.value=''};
 $('send').onclick=()=>{A.started=true;const v=$('say').value;$('say').value='';$('say').style.height='';stopMic();userText(v)};
 $('say').addEventListener('input',()=>{const t=$('say');t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'});
+// الرسالة الصوتية ← كلام: موديل Whisper بيشتغل على الموبايل نفسه (ببلاش، والصوت ما بيترفعش)
+const ASR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const ASR_MODEL='Xenova/whisper-small';
+const ASR_KEY='promo_asr_ready';
+let asrWorker=null,asrBusy=false;
+function asrW(){
+  if(asrWorker)return asrWorker;
+  const code=`import {pipeline,env} from '${ASR_LIB}';
+env.allowLocalModels=false;
+let asr=null;const seen={};
+self.onmessage=async e=>{
+  try{
+    if(!asr){asr=await pipeline('automatic-speech-recognition','${ASR_MODEL}',{dtype:'q8',device:'wasm',progress_callback:p=>{
+      if(p.status==='progress'&&p.file){seen[p.file]=[p.loaded||0,p.total||0];let l=0,t=0;for(const k in seen){l+=seen[k][0];t+=seen[k][1]}self.postMessage({t:'p',l,tot:t})}}});
+      self.postMessage({t:'loaded'})}
+    self.postMessage({t:'run'});
+    const out=await asr(e.data,{language:'arabic',task:'transcribe',chunk_length_s:30,stride_length_s:5});
+    self.postMessage({t:'done',text:(out&&out.text||'').trim()});
+  }catch(err){self.postMessage({t:'err',m:String(err&&err.message||err)})}
+};`;
+  asrWorker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});
+  asrWorker.onerror=e=>{asrWorker._cb&&asrWorker._cb({t:'err',m:e.message||'worker'})};
+  asrWorker.onmessage=e=>asrWorker._cb&&asrWorker._cb(e.data);
+  return asrWorker;
+}
+async function audio16k(file){
+  const buf=await AC().decodeAudioData(await file.arrayBuffer());
+  const n=Math.ceil(buf.duration*16000),off=new OfflineAudioContext(1,n,16000),s=off.createBufferSource();
+  s.buffer=buf;s.connect(off.destination);s.start();return (await off.startRendering()).getChannelData(0);
+}
+function voiceToText(file,ok){
+  if(asrBusy){say('لسه بسمع رسالة، استني لما تخلص ⏳');return}
+  let ready=false;try{ready=localStorage.getItem(ASR_KEY)==='1'}catch(e){}
+  if(!ready&&!ok){say('أول مرة بس، البرنامج هيحمّل حاجة حجمها حوالي 250 ميجا علشان يفهم الصوت. بعد كده بيشتغل على طول.\n📶 اتأكدي إنك على واي فاي.',[['👍 تمام، حمّل',()=>voiceToText(file,true)],['مش دلوقتي',()=>say('ماشي، تقدري تقوليها بالمايك 🎤 أو تكتبيها.')]]);return}
+  asrBusy=true;const st=bubble('bot',ready?'بسمع الرسالة... 🎧':'بيتحمّل... 0%');const t0=Date.now();
+  const fail=m=>{asrBusy=false;st.textContent='ما قدرتش أحوّل الرسالة لكلام 😔 اتأكدي من النت وجرّبي تاني، أو قوليها بالمايك 🎤.';console.warn('asr',m);if(asrWorker){asrWorker.terminate();asrWorker=null}};
+  audio16k(file).then(pcm=>{
+    if(pcm.length<16000*.5){asrBusy=false;st.textContent='الرسالة دي فاضية أو قصيرة أوي 🤔';return}
+    const w=asrW();
+    w._cb=d=>{
+      if(d.t==='p'&&d.tot)st.textContent=`بيتحمّل... ${Math.floor(100*d.l/d.tot)}% (${Math.round(d.l/1048576)} من ${Math.round(d.tot/1048576)} ميجا)`;
+      else if(d.t==='loaded'){try{localStorage.setItem(ASR_KEY,'1')}catch(e){}}
+      else if(d.t==='run')st.textContent=`بسمع الرسالة... 🎧 (ممكن تاخد دقيقة، خلّي الشاشة مفتوحة)`;
+      else if(d.t==='done'){asrBusy=false;
+        if(!d.text){st.textContent='ما سمعتش كلام واضح في الرسالة 🤔 قوليها بالمايك 🎤.';return}
+        st.textContent='سمعت كده 👂\n«'+d.text+'»';
+        say('الكلام ده صح؟',[['✓ صح، كمّل',()=>userText(d.text)],['✏️ هصلّحه',()=>{$('say').value=d.text;$('say').dispatchEvent(new Event('input'));$('say').focus()}]]);
+      }
+      else if(d.t==='err')fail(d.m);
+    };
+    const a=new Float32Array(pcm);w.postMessage(a,[a.buffer]);
+  }).catch(e=>{asrBusy=false;st.textContent='الملف ده ما اتفتحش 😔 قوليها بالمايك 🎤 أو اكتبيها.';console.warn(e)});
+}
 // المايك
 let SR=null,micOn=false;
 function stopMic(){if(SR&&micOn){try{SR.stop()}catch(e){}}}
