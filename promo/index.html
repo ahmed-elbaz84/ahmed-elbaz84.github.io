@@ -61,6 +61,23 @@ input:focus,textarea:focus{outline:none;border-color:var(--pri)}
 #caption{min-height:190px;font-size:15px}
 .len{color:var(--mute);font-size:14px;text-align:center;margin-top:6px}
 .note{font-size:13.5px;color:var(--mute);text-align:center;margin-top:18px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding:4px 2px 8px}
+.msg{max-width:88%;padding:9px 13px;border-radius:16px;font-size:15.5px;white-space:pre-line;word-wrap:break-word}
+.msg.bot{align-self:flex-start;background:#f1eafd;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:#6a2bd9;color:#fff;border-bottom-right-radius:4px}
+@media (prefers-color-scheme:dark){.msg.bot{background:#2c2244}}
+.msg audio{max-width:230px;display:block;margin-top:4px}
+.msg img{max-width:72px;max-height:72px;border-radius:8px;margin:2px}
+.qr{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:96%}
+.qr button{border:1.5px solid var(--pri);background:var(--card);color:var(--pri);border-radius:999px;padding:6px 12px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.ask{display:flex;gap:6px;align-items:flex-end;margin-top:6px}
+.ask textarea{min-height:46px;max-height:140px;flex:1;resize:none;border-radius:22px;padding:10px 14px}
+.ib{flex:none;width:46px;height:46px;border-radius:50%;border:0;font-size:20px;cursor:pointer;background:var(--line);color:var(--ink);display:grid;place-items:center;position:relative;overflow:hidden}
+.ib.send{background:var(--pri);color:#fff}
+.ib.on{background:#e0405a;color:#fff;animation:pulse 1s infinite}
+.ib input{position:absolute;inset:0;opacity:0;cursor:pointer}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.th .lg{left:auto;right:3px;width:auto;padding:0 6px;border-radius:10px;font-size:11px}
 </style>
 </head>
 <body>
@@ -69,6 +86,19 @@ input:focus,textarea:focus{outline:none;border-color:var(--pri)}
   <p>اكتبي البيانات وحطي الصور، والبرنامج يعمل فيديو إعلان جاهز للنشر</p>
 </header>
 <main>
+
+<section class="card" id="assist">
+  <h2>🤖 المساعد</h2>
+  <div class="chat" id="chat"></div>
+  <div class="ask">
+    <textarea id="say" rows="1" placeholder="اكتبي تفاصيل الإعلان هنا..."></textarea>
+    <button class="ib" id="mic" aria-label="اتكلمي">🎤</button>
+    <label class="ib" aria-label="صور أو صوت">📎<input type="file" id="attach" accept="image/*,audio/*,.opus,.ogg,.m4a" multiple></label>
+    <button class="ib send" id="send" aria-label="ابعتي">➤</button>
+  </div>
+</section>
+
+<p class="hint" style="text-align:center;margin:-4px 0 12px">أو املي التفاصيل بنفسك تحت 👇</p>
 
 <section class="card">
   <h2><span class="num">1</span> الإعلان لإيه؟</h2>
@@ -240,7 +270,7 @@ function chips(el,obj,key,lab,after){
 }
 function drawPals(){const el=$('pals');el.innerHTML='';for(const k in PALS){const p=PALS[k],b=document.createElement('button');b.className='pal'+(S.pal===k?' on':'');b.style.background=`linear-gradient(135deg,${p.a},${p.b} 60%,${p.c})`;b.setAttribute('aria-label','ألوان');b.onclick=()=>{S.pal=k;drawPals();save();refresh()};el.appendChild(b)}}
 function typeChanged(k){S.pal=TYPES[k].pal;drawPals();for(const f of ['hook','slogan','offers','special','cta'])if(!$(f).dataset.touched)fill(f)}
-chips($('types'),TYPES,'type',t=>t.label,typeChanged);
+function drawTypes(){chips($('types'),TYPES,'type',t=>t.label,typeChanged)}drawTypes();
 chips($('sizes'),SIZES,'size',s=>s.label);
 chips($('speeds'),SPEEDS,'speed',s=>s.label);
 chips($('musics'),MUSICS,'music',m=>m,k=>{$('musicFile').style.display=k==='file'?'block':'none'});
@@ -258,12 +288,12 @@ if($('special').value)$('special').dataset.touched=1;
 
 /* ---------- الصور ---------- */
 function loadImg(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-$('photoIn').onchange=async e=>{for(const f of e.target.files){if(S.photos.length>=8)break;try{S.photos.push(await loadImg(f,1600))}catch(x){alert('الصورة دي ما فتحتش، جرّبي صورة تانية')}}e.target.value='';thumbs();refresh()};
-$('logoIn').onchange=async e=>{const f=e.target.files[0];if(f)try{S.logo=await loadImg(f,600)}catch(x){alert('اللوجو ما فتحش، جرّبي صورة تانية')}e.target.value='';thumbs();refresh()};
+$('photoIn').onchange=async e=>{for(const f of e.target.files){if(S.photos.length>=8)break;try{S.photos.push(await loadImg(f,1600))}catch(x){alert('الصورة دي ما فتحتش، جرّبي صورة تانية')}}e.target.value='';thumbs();refresh();onPhotos()};
+$('logoIn').onchange=async e=>{const f=e.target.files[0];if(f)try{S.logo=await loadImg(f,600)}catch(x){alert('اللوجو ما فتحش، جرّبي صورة تانية')}e.target.value='';thumbs();refresh();onPhotos()};
 function thumbs(){const el=$('thumbs');el.innerHTML='';
-  const add=(c,lab,rm)=>{const d=document.createElement('div');d.className='th';const im=new Image();im.src=c.toDataURL('image/jpeg',.6);d.appendChild(im);if(lab){const s=document.createElement('span');s.textContent=lab;s.style.cssText='position:absolute;bottom:0;right:0;left:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-align:center';d.appendChild(s)}const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','شيل');b.onclick=rm;d.appendChild(b);el.appendChild(d)};
+  const add=(c,lab,rm,mk)=>{const d=document.createElement('div');d.className='th';const im=new Image();im.src=c.toDataURL('image/jpeg',.6);d.appendChild(im);if(lab){const s=document.createElement('span');s.textContent=lab;s.style.cssText='position:absolute;bottom:0;right:0;left:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-align:center';d.appendChild(s)}const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','شيل');b.onclick=rm;d.appendChild(b);if(mk){const l=document.createElement('button');l.className='lg';l.textContent='⭐ لوجو';l.onclick=mk;d.appendChild(l)}el.appendChild(d)};
   if(S.logo)add(S.logo,'اللوجو',()=>{S.logo=null;thumbs();refresh()});
-  S.photos.forEach((c,i)=>add(c,'',()=>{S.photos.splice(i,1);thumbs();refresh()}));
+  S.photos.forEach((c,i)=>add(c,'',()=>{S.photos.splice(i,1);thumbs();refresh()},()=>{S.logo=S.photos.splice(i,1)[0];thumbs();refresh()}));
 }
 $('musicIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('musicName').textContent='بيتحمّل...';try{S.musicBuf=await AC().decodeAudioData(await f.arrayBuffer());$('musicName').textContent='✓ '+f.name}catch(x){S.musicBuf=null;$('musicName').textContent='الملف ده ما اشتغلش، جرّبي ملف تاني (mp3)'}};
 
@@ -469,6 +499,160 @@ $('recap').onclick=()=>{for(const f of ['hook','slogan','cta'])if(!$(f).dataset.
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);$('copy').textContent='✓ اتنسخ'}catch(e){$('caption').select();document.execCommand('copy');$('copy').textContent='✓ اتنسخ'}setTimeout(()=>$('copy').textContent='📋 انسخي الكلام',1500)};
 for(const f of FIELDS)$(f).addEventListener('input',caption);
 for(const b of document.querySelectorAll('[data-sug],.chip'))b.addEventListener('click',()=>setTimeout(caption));
+
+/* ---------- المساعد ---------- */
+const SAMPLES={
+ cafe:{name:'كافيه الياسمين',hook:'محتاج تفصل شوية؟',slogan:'قعدة حلوة وقهوة أحلى',offers:'قهوة بتتحمص طازة كل يوم\nحلويات معمولة بحب\nمكان هادي للشغل والمذاكرة',special:'المشروب التاني بنص التمن',cta:'مستنيينك النهارده',phone:'01012345678',address:'مدينة نصر، عباس العقاد',handle:'@yasmine.cafe'},
+ rest:{name:'مطعم أبو علي',hook:'جعان؟ إحنا عندنا الحل',slogan:'طعم البيت بلمسة شيف',offers:'مشويات على الفحم\nوجبات عائلية بأسعار حلوة\nتوصيل سريع لحد البيت',special:'توصيل مجاني النهارده',cta:'اطلب دلوقتي',phone:'01123456789',address:'المعادي، شارع 9',handle:'@abuali.food'},
+ school:{name:'حضانة النجوم الصغيرة',hook:'بتدوري على مكان آمن لطفلك؟',slogan:'نتعلم ونلعب ونكبر سوا',offers:'مدرسين متخصصين وبحب\nأنشطة رسم ورياضة ومزيكا\nباص لحد باب البيت',special:'التقديم مفتوح للعام الجديد',cta:'احجز مكان ابنك دلوقتي',phone:'01234567890',address:'التجمع الخامس',handle:'@little.stars'},
+ gym:{name:'باور جيم',hook:'كفاية تأجيل!',slogan:'قوتك تبدأ من هنا',offers:'أجهزة حديثة\nمدربين محترفين\nأماكن خاصة للسيدات',special:'أول شهر بنص التمن',cta:'اشترك النهارده',phone:'01555555555',address:'الشيخ زايد',handle:'@power.gym'},
+ beauty:{name:'صالون لمسة',hook:'تستاهلي تدلّعي نفسك',slogan:'جمالك في إيد أمينة',offers:'متخصصين بخبرة سنين\nمنتجات أصلية وآمنة\nباكدجات للعرايس',special:'خصم 20% على أول زيارة',cta:'احجزي معادك دلوقتي',phone:'01000000000',address:'مصر الجديدة',handle:'@lamsa.salon'},
+ shop:{name:'بوتيك ليالي',hook:'الكولكشن الجديد وصل!',slogan:'شياكة بسعر يفرح',offers:'موديلات جديدة كل أسبوع\nتوصيل لكل المحافظات\nتغليف هدايا ببلاش',special:'اشتري 2 والتالتة هدية',cta:'الكمية محدودة، الحق',phone:'01111111111',address:'الإسكندرية، سموحة',handle:'@layaly.boutique'}
+};
+const CLIENT_MSG=`أهلاً 👋 علشان أعملك فيديو الإعلان، ابعتلي لو سمحت:
+1- اسم المكان
+2- نوعه (كافيه، مطعم، مدرسة...)
+3- أهم 3 حاجات بتميزكم أو أشهر الأصناف
+4- لو فيه عرض أو خصم
+5- العنوان
+6- رقم التليفون أو الواتساب
+7- صفحة الفيسبوك أو الإنستجرام
+8- اللوجو و3 لـ 6 صور حلوة للمكان
+ولو حاجة مش موجودة مفيش مشكلة، هكمّلها أنا 🌸`;
+const KW={cafe:/كاف[يى]ه|كوف[يى]|قهوة|كافيه/,rest:/مطعم|مطاعم|أكل|اكل|مشويات|بيتزا|كشري|برجر|فطاير|حلواني|مخبز/,school:/مدرس[هة]|حضان[هة]|سنتر|دروس|تعليم|أكاديمي[هة]|اكاديمي[هة]|نيرسري|kg/i,gym:/جيم|رياض[هة]|لياق[هة]|فيتنس|كروس/,beauty:/صالون|كوافير|عيادة|عياده|بيوت[يى]|تجميل|ميك ?اب|سبا|بشرة|اسنان|أسنان/,shop:/محل|براند|بوتيك|هدوم|ملابس|شنط|أحذية|احذية|اكسسوار|إكسسوار|متجر|ستور|store/i};
+const TYPEWORD=/(?:^|[\s،,])(?:ل|لل|ال)?(كاف[يى]ه|كوف[يى] ?شوب|مطعم|حضان[هة]|مدرس[هة]|جيم|صالون|محل|بوتيك|سنتر|عيادة|عياده|أكاديمي[هة]|اكاديمي[هة]|براند|متجر|سبا)\s+/;
+const STOPW='(?:و?(?:في|فى|ف|رقم[هها]?|تليفون[هها]?|تلفون[هها]?|موبايل[هها]?|واتس\\S*|عنوان[هها]?|العنوان|عند[هها]?|عندهم|عندنا|بيقدم\\S*|بنقدم|عامل\\S*|عرض\\S*|خصم|صفح\\S*|اسم[هها]?|مكان[هها]?|موجود\\S*|ده|دي|دا))';
+const STOP_LA=`(?=\\s+${STOPW}(?:\\s|$)|[\\n.!؟?]|$)`;
+const ADJ=/^(?:جديد[ةه]?|كبير[ةه]?|صغير[ةه]?|شيك|حلو[ةه]?|عندي|عندنا|بتاعي|بتاعنا|لسه|كده)$/;
+const nd=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const clean=x=>x.replace(/^[\s:：\-–،,و]+|[\s:：\-–،,.]+$/g,'').replace(/\s+/g,' ').trim();
+function parse(raw){
+  let t=nd(raw).replace(/\r/g,'');const r={};
+  // سطور زي «الاسم: ...»
+  const KV=[['name',/^(?:الاسم|الإسم|اسم المكان|اسم)\s*[:：\-–]\s*(.+)$/],['address',/^(?:العنوان|عنوان|المكان)\s*[:：\-–]\s*(.+)$/],['phone',/^(?:التليفون|تليفون|الرقم|رقم|الموبايل|موبايل|واتساب|واتس)\s*[:：\-–]\s*(.+)$/],
+    ['special',/^(?:العرض|عرض|الخصم|خصم)\s*[:：\-–]\s*(.+)$/],['offers',/^(?:المميزات|مميزات|الأصناف|الاصناف|المنيو|الخدمات|خدمات)\s*[:：\-–]\s*(.+)$/],['slogan',/^(?:الشعار|السلوجان|الجملة)\s*[:：\-–]\s*(.+)$/],['handle',/^(?:الصفحة|صفحة|الفيسبوك|فيسبوك|الانستجرام|انستجرام|إنستجرام)\s*[:：\-–]\s*(.+)$/],['type',/^(?:النوع|نوعه|نوع المكان)\s*[:：\-–]\s*(.+)$/]];
+  const rest=[];
+  for(const line of t.split('\n')){const l=line.trim();if(!l)continue;let hit=false;
+    for(const [k,re] of KV){const m=l.match(re);if(m){hit=true;if(k==='type'){for(const ty in KW)if(KW[ty].test(m[1])){r.type=ty;break}}else if(k==='offers')r.offers=m[1].split(/\s*[،,]\s*|\s+و(?=\S)/).map(clean).filter(Boolean);else r[k]=clean(m[1]);break}}
+    if(!hit){const b=l.match(/^(?:[-•*✅✔️▪️]|\d+[-.)])\s*(.+)$/);if(b&&!/^\d{6,}/.test(l))(r._bul=r._bul||[]).push(clean(b[1]));else rest.push(l)}}
+  if(r._bul){if(!r.offers)r.offers=r._bul;delete r._bul}
+  t=rest.join('\n');
+  const flat=t.replace(/(\d)[\s\-]+(?=\d)/g,'$1');
+  if(!r.phone){const m=flat.match(/(?:\+?20|0)?1[0125]\d{8}/)||flat.match(/\b0\d{8,10}\b/)||flat.match(/\b1\d{4}\b/);if(m)r.phone=m[0]}
+  if(!r.handle){const m=t.match(/@[A-Za-z0-9_.]{2,}/)||t.match(/(?:https?:\/\/)?(?:www\.)?(?:facebook|fb|instagram|tiktok)\.com\/[^\s،,]+/i);if(m)r.handle=m[0].replace(/[.]$/,'')}
+  if(!r.type)for(const ty in KW)if(KW[ty].test(raw)){r.type=ty;break}
+  if(!r.name){let m=t.match(new RegExp(`(?:اسمه|اسمها|اسمو|اسم المكان|باسم|بإسم|بأسم)\\s*[:\\-]?\\s*([^\\n،,.!؟?]+?)${STOP_LA}`));
+    if(m&&clean(m[1])){r.name=clean(m[1]);const tw=t.match(new RegExp(TYPEWORD.source+'(?:اسمه|اسمها|اسمو|باسم)'));if(tw&&!new RegExp(tw[1]).test(r.name))r.name=tw[1].replace(/^كافى/,'كافي')+' '+r.name}
+    else{m=t.match(new RegExp(TYPEWORD.source+`([^\\s،,.!؟?\\n]+(?:\\s+[^\\s،,.!؟?\\n]+){0,2}?)${STOP_LA}`));
+      if(m){const w=clean(m[2]);const w1=(w||'').split(' ')[0];if(w&&!ADJ.test(w1)&&!new RegExp('^'+STOPW+'$').test(w1)&&!/\d/.test(w))r.name=(m[1].replace(/^ال/,'')+' '+w).replace(/^كافى/,'كافي')}}}
+  if(!r.address){let m=t.match(new RegExp(`(?:العنوان|عنوانه|عنوانها|عنوان|مكانه|مكانها|موجود(?:ين|ة|ه)? في|موجود(?:ين|ة|ه)? فى)\\s*[:\\-]?\\s*([^\\n.!؟?]+?)${STOP_LA.replace('(?:\\\\s|$)','(?:\\\\s|$)')}`))||t.match(new RegExp(`(?:^|\\s)(?:في|فى)\\s+([^\\n.!؟?]+?)${STOP_LA}`));
+    if(m){const a=clean(m[1]);if(a.length>2&&a.length<70&&!/^\d+$/.test(a)&&!/^(?:أسرع|اسرع|اقرب|أقرب|الإعلان|الاعلان|الفيديو)/.test(a))r.address=a}}
+  if(!r.special){const m=t.match(/(?:عرض|خصم|هدي[ةه]|مجان[اًًا]*|ببلاش|بنص التمن|اشتري)[^\n.!؟?]*/)||t.match(/[^\n.!؟?،,]*\d+\s*[%٪][^\n.!؟?،,]*/);
+    if(m){let x=clean(m[0].replace(/^(?:عامل(?:ين)?|عندهم|عندنا|وفيه|فيه)\s+/,''));x=x.split(/\s+و?(?:رقم|تليفون|عنوان|العنوان|صفحت\S*)(?:\s|$)/)[0];if(x.length>3)r.special=x.slice(0,70)}}
+  if(!r.offers){const m=t.match(new RegExp(`(?:عندهم|عندنا|عنده|عندها|بيقدم\\S*|بنقدم|بيبيع\\S*|بنبيع|مميزات\\S*|المنيو فيه|أشهر حاجة|اشهر حاجة|متخصص\\S* في)\\s+([^\\n.!؟?]+?)(?=\\s+و?(?:عامل\\S*|عرض\\S*|خصم|رقم\\S*|تليفون\\S*|عنوان\\S*|العنوان|صفح\\S*|مكان\\S*|موجود\\S*)(?:\\s|$)|[\\n.!؟?]|$)`));
+    if(m){const it=m[1].split(/\s*[،,]\s*|\s+و(?=\S)/).map(clean).filter(x=>x&&x.length<60);if(it.length)r.offers=it.slice(0,6)}}
+  if(r.special&&r.offers)r.offers=r.offers.filter(o=>!r.special.includes(o));
+  return r;
+}
+const A={pending:null,askedPhotos:false,askedPhone:false,started:false};
+const chatEl=$('chat');
+function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;if(typeof html==='string')d.textContent=html;else d.appendChild(html);chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return d}
+function say(text,btns){bubble('bot',text);if(btns&&btns.length){const q=document.createElement('div');q.className='qr';for(const [lab,fn] of btns){const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{q.remove();fn()};q.appendChild(b)}chatEl.appendChild(q)}chatEl.scrollTop=chatEl.scrollHeight}
+function clearQR(){chatEl.querySelectorAll('.qr').forEach(q=>q.remove())}
+function setF(f,v){$(f).value=v;$(f).dataset.touched=1}
+function apply(r){
+  if(r.type&&r.type!==S.type){S.type=r.type;S.pal=TYPES[r.type].pal;drawTypes();drawPals();for(const f of ['hook','slogan','offers','special','cta'])if(!$(f).dataset.touched)fill(f)}
+  if(r.type)A.typeSet=true;
+  for(const f of ['name','phone','address','handle','special','slogan'])if(r[f])setF(f,r[f]);
+  if(r.offers&&r.offers.length)setF('offers',r.offers.join('\n'));
+  if(r.special===undefined&&!$('special').dataset.touched)$('special').value='';
+  save();refresh();caption();
+}
+function known(){const L=[];const v=f=>$(f).value.trim();
+  if(A.typeSet)L.push('النوع: '+TYPES[S.type].label);if(v('name'))L.push('الاسم: '+v('name'));
+  if($('offers').dataset.touched&&v('offers'))L.push('المميزات: '+v('offers').split('\n').join('، '));
+  if(v('special')&&$('special').dataset.touched)L.push('العرض: '+v('special'));if(v('address'))L.push('العنوان: '+v('address'));
+  if(v('phone'))L.push('التليفون: '+v('phone'));if(v('handle'))L.push('الصفحة: '+v('handle'));if(S.photos.length||S.logo)L.push('الصور: '+S.photos.length+(S.logo?' + لوجو':''));
+  return L}
+function next(){
+  clearQR();const v=f=>$(f).value.trim();
+  if(!A.typeSet){A.pending='type';say('الإعلان لإيه؟',Object.keys(TYPES).map(k=>[TYPES[k].label,()=>{bubble('me',TYPES[k].label);apply({type:k});next()}]));return}
+  if(!v('name')){A.pending='name';say('اسم المكان إيه؟ ✍️');$('say').focus();return}
+  if(!S.photos.length&&!A.askedPhotos){A.pending='photos';A.askedPhotos=true;
+    say('عندك صور للمكان أو لوجو؟ 📷\nالصور الحقيقية بتخلّي الإعلان أحلى بكتير.',[['📷 هحط صور',()=>$('attach').click()],['✉️ هطلبها من العميل',()=>{askClient();A.pending=null;next()}],['✨ كمّل من غير صور',()=>{bubble('me','كمّل من غير صور');next()}]]);return}
+  if(!v('phone')&&!A.askedPhone){A.pending='phone';A.askedPhone=true;say('رقم التليفون أو الواتساب اللي يظهر في الإعلان؟ 📞',[['مفيش رقم',()=>{bubble('me','مفيش رقم');next()}]]);return}
+  A.pending=null;
+  const filled=[];
+  if(!$('offers').dataset.touched){filled.push('المميزات');}
+  for(const f of ['hook','slogan','cta'])if(!$(f).dataset.touched)filled.push({hook:'جملة البداية',slogan:'الجملة تحت الاسم',cta:'جملة النهاية'}[f]);
+  for(const f of ['hook','slogan','offers','cta'])if(!v(f))fill(f);
+  save();build();refresh();caption();
+  say('تمام كده 👌\n'+known().map(x=>'✓ '+x).join('\n')+(filled.length?'\n\n✨ كمّلت من عندي: '+filled.join('، ')+' (تقدري تغيّريهم تحت).':'')+(!S.photos.length?'\n🎨 من غير صور، فهعمل خلفيات ملونة.':''),
+    [['▶️ اتفرجي',()=>{scrollToStage();run(false)}],['🎬 اعمل الفيديو',()=>{scrollToStage();$('rec').click()}],['✨ كلام تاني',()=>{for(const f of ['hook','slogan','cta'])if(!$(f).dataset.touched)fill(f);if(!$('offers').dataset.touched)fill('offers');save();refresh();caption();next()}],['✏️ هعدّل بنفسي',()=>$('name').scrollIntoView({behavior:'smooth',block:'center'})]]);
+}
+function scrollToStage(){$('cv').scrollIntoView({behavior:'smooth',block:'center'})}
+function askClient(){say('ابعتي الرسالة دي للعميل علشان يبعتلك البيانات والصور 👇\n\n'+CLIENT_MSG,[['📤 ابعتيها',async()=>{try{await navigator.share({text:CLIENT_MSG})}catch(e){if(e.name!=='AbortError')location.href='https://wa.me/?text='+encodeURIComponent(CLIENT_MSG)}}],['📋 انسخيها',async()=>{try{await navigator.clipboard.writeText(CLIENT_MSG);say('اتنسخت ✓')}catch(e){}}]])}
+function showSamples(){say('اختاري نموذج، وأنا أملا الإعلان كله، وأنتِ غيّري اللي عايزاه:',Object.keys(SAMPLES).map(k=>[TYPES[k].label.split(' ')[0]+' '+SAMPLES[k].name,()=>useSample(k)]))}
+function useSample(k){bubble('me','نموذج '+SAMPLES[k].name);S.type=k;S.pal=TYPES[k].pal;A.typeSet=true;drawTypes();drawPals();const e=SAMPLES[k];for(const f of FIELDS)setF(f,e[f]||'');A.askedPhone=true;save();refresh();caption();next()}
+function userText(text){
+  text=text.trim();if(!text)return;bubble('me',text);
+  const r=parse(text);
+  if(A.pending==='name'&&!r.name){const one=nd(text).split('\n')[0].trim();if(one.length<=40&&!/\d{6,}/.test(one))r.name=clean(one.replace(/^(?:اسمه|اسمها|الاسم)\s*/,''))}
+  if(A.pending==='phone'&&!r.phone&&/مفيش|مافيش|لا\b|مش عايز|بلاش/.test(text))r._skip=1;
+  if(A.pending==='type'&&!r.type){say('مش فاهمة النوع، اختاري من دول 👇');next();return}
+  if(A.pending==='photos'&&/مفيش|مافيش|لا|من غير|كمل|كمّل/.test(text)&&!Object.keys(r).length){next();return}
+  const got=Object.keys(r).filter(k=>k[0]!=='_');
+  if(!got.length&&!r._skip&&A.pending!=='photos'){say('مش قادرة أطلّع البيانات من الكلام ده 🙈 جرّبي تكتبي مثلاً:\n«كافيه اسمه الياسمين في مدينة نصر، رقم 01012345678، عندهم قهوة وحلويات، وعاملين خصم 20% للطلبة»',[['📋 نماذج جاهزة',showSamples]]);return}
+  apply(r);next();
+}
+let shownPhotos=0;
+function onPhotos(quiet){if(!A.started)return;const n=S.photos.length-shownPhotos;if(n>0){const d=document.createElement('div');S.photos.slice(shownPhotos).forEach(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.5);d.appendChild(im)});bubble('me',d)}shownPhotos=S.photos.length;
+  if(n>0){say(`وصلت ${n} صورة 👍 لو فيهم اللوجو دوسي «⭐ لوجو» عليه في خانة الصور تحت.`);if(!quiet&&(A.pending==='photos'||A.pending===null))next()}}
+async function addFiles(files,quiet){
+  let imgs=0;
+  for(const f of files){const ty=f.type||'';
+    if(ty.startsWith('image/')){if(S.photos.length<8){try{S.photos.push(await loadImg(f,1600));imgs++}catch(e){}}}
+    else if(ty.startsWith('audio/')||/\.(opus|ogg|m4a|mp3|aac|wav|amr)$/i.test(f.name||'')){const au=document.createElement('audio');au.controls=true;au.src=URL.createObjectURL(f);bubble('me',au);
+      say('وصلتني الرسالة الصوتية 🎧\nلسه مش بقدر أسمعها لوحدي، فشغّليها وقوليلي اللي فيها بزرار المايك 🎤، أو اكتبيه.',[['🎤 هقولها',()=>$('mic').click()]])}
+    else if(ty.startsWith('video/'))say('الفيديوهات لسه مش بتدخل في الإعلان، ابعتي صور بدالها 📷');
+  }
+  if(imgs){thumbs();refresh();onPhotos(quiet)}
+}
+$('attach').onchange=async e=>{A.started=true;await addFiles([...e.target.files]);e.target.value=''};
+$('send').onclick=()=>{A.started=true;const v=$('say').value;$('say').value='';$('say').style.height='';stopMic();userText(v)};
+$('say').addEventListener('input',()=>{const t=$('say');t.style.height='';t.style.height=Math.min(140,t.scrollHeight)+'px'});
+// المايك
+let SR=null,micOn=false;
+function stopMic(){if(SR&&micOn){try{SR.stop()}catch(e){}}}
+$('mic').onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){say('المتصفح ده مش بيسمع من المايك 🙈 استخدمي زرار المايك 🎤 اللي في الكيبورد بتاع الموبايل وأنتِ بتكتبي، أو افتحي البرنامج من Chrome.');return}
+  if(micOn){stopMic();return}
+  SR=new R();SR.lang='ar-EG';SR.continuous=true;SR.interimResults=true;
+  const base=$('say').value?$('say').value.trim()+' ':'';
+  SR.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';$('say').value=base+s.trim();$('say').dispatchEvent(new Event('input'))};
+  SR.onerror=e=>{if(e.error==='not-allowed')say('محتاجة إذن المايك 🎤 اسمحي للبرنامج يستخدم المايك من إعدادات المتصفح.');};
+  SR.onend=()=>{micOn=false;$('mic').classList.remove('on');$('mic').textContent='🎤'};
+  try{SR.start();micOn=true;$('mic').classList.add('on');$('mic').textContent='⏹';A.started=true}catch(e){}
+};
+// اللي اتبعت بـ «شير» من واتساب أو ماسنجر
+async function takeShared(){
+  if(!/[?&]shared=1/.test(location.search))return false;
+  history.replaceState(null,'',location.pathname);
+  try{const c=await caches.open('promo-share'),base=new URL('__share/',location.href).href,m=await c.match(base+'meta');if(!m)return false;const meta=await m.json();
+    A.started=true;
+    const files=[];for(const f of meta.files){const r=await c.match(f.k);if(r){const b=await r.blob();files.push(new File([b],f.name||'file',{type:f.type||b.type}))}await c.delete(f.k)}
+    await c.delete(base+'meta');
+    say('وصلني اللي بعتيه 📩 ثانية أشوفه...');
+    const hasText=!!(meta.text&&meta.text.trim());if(files.length)await addFiles(files,hasText);
+    if(meta.text&&meta.text.trim())userText(meta.text);else if(!files.some(f=>(f.type||'').startsWith('audio/')))next();
+    return true}catch(e){return false}
+}
+(async()=>{
+  if(await takeShared())return;
+  say('أهلاً 👋 ابعتيلي تفاصيل الإعلان بأي طريقة:\n✍️ اكتبيها هنا\n🎤 أو قوليها بالمايك\n📩 أو من الواتساب أو الماسنجر: دوسي «مشاركة» على الرسالة أو الصور واختاري «إعلاني»\n\nومش لازم تكون كاملة، أنا هسأل على الناقص وأكمّله.',
+    [['📋 نماذج جاهزة',()=>{A.started=true;showSamples()}],['✉️ رسالة أطلب بيها البيانات من العميل',()=>{A.started=true;askClient()}]]);
+})();
 
 /* ---------- البداية ---------- */
 caption();
