@@ -145,6 +145,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .nv{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--mute);width:76px;border:0;background:none;padding:2px 0}
 .nv svg{width:23px;height:23px}.nv.on{color:var(--acc2);font-weight:700}
 .nv b{display:block;width:4px;height:4px;border-radius:50%;background:transparent}.nv.on b{background:var(--acc2)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.shbox{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(14px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.qrimg{display:block;width:190px;height:190px;margin:4px auto 8px;border-radius:16px;background:#fff;padding:6px}
 </style>
 </head>
 <body>
@@ -181,7 +185,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 
 <header class="top">
   <div class="brand"><div class="lg"><svg><use href="#i-logo"/></svg></div><div><b>إعلاني</b><span id="sub">صانع إعلانات الفيديو</span></div></div>
-  <button class="ib0" id="themeBtn" aria-label="فاتح أو غامق"><svg class="i"><use href="#i-moon"/></svg></button>
+  <div style="display:flex;gap:8px"><button class="ib0" id="shareApp" aria-label="شاركي التطبيق"><svg class="i"><use href="#i-share"/></svg></button><button class="ib0" id="themeBtn" aria-label="فاتح أو غامق"><svg class="i"><use href="#i-moon"/></svg></button></div>
 </header>
 
 <main>
@@ -305,6 +309,16 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
   <button class="fab" id="newAd"><svg><use href="#i-plus"/></svg> إعلان جديد</button>
 </section>
 </main>
+
+<div class="sheet" id="shareSheet" hidden><div class="shbox">
+  <h4 style="justify-content:center;font-size:18px">شاركي «إعلاني»</h4>
+  <img src="qr.png" alt="كود التطبيق" class="qrimg">
+  <p class="hint" style="text-align:center">اللي عايز التطبيق يصوّر الكود ده بكاميرا الموبايل، أو ابعتيله اللينك.</p>
+  <div class="btns"><button class="btn" id="shSend"><svg><use href="#i-share"/></svg> ابعتي اللينك</button><button class="btn alt" id="shCopy"><svg><use href="#i-copy"/></svg> انسخيه</button></div>
+  <button class="btn alt" id="shInstall" style="width:100%;margin-top:8px" hidden><svg><use href="#i-down"/></svg> ثبّتي التطبيق على الموبايل ده</button>
+  <p class="hint" style="margin-top:10px">علشان يتثبّت كتطبيق: افتحي اللينك من Chrome ← ⋮ ← «تثبيت التطبيق»، أو من Samsung Internet ← ☰ ← «إضافة الصفحة إلى» ← «الشاشة الرئيسية».</p>
+  <button class="cta" id="shClose">تمام</button>
+</div></div>
 
 <nav class="nav">
   <button class="nv" data-view="assist"><svg><use href="#i-chat"/></svg><span>المساعد</span><b></b></button>
@@ -1135,6 +1149,18 @@ async function bootProjects(){
 }
 
 drawLook();drawExtras();
+/* ---------- مشاركة التطبيق ---------- */
+const APP_URL='https://ahmed-elbaz84.github.io/promo/';
+const APP_MSG='جرّبي «إعلاني» 🎬 بيعمل فيديو إعلان لأي كافيه أو مطعم أو محل من الكلام والصور، ببلاش ومن الموبايل:\n'+APP_URL;
+let installEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('shInstall').hidden=false});
+addEventListener('appinstalled',()=>{installEv=null;$('shInstall').hidden=true});
+$('shareApp').onclick=()=>{$('shareSheet').hidden=false};
+$('shClose').onclick=()=>{$('shareSheet').hidden=true};
+$('shareSheet').onclick=e=>{if(e.target.id==='shareSheet')$('shareSheet').hidden=true};
+$('shSend').onclick=async()=>{try{await navigator.share({title:'إعلاني',text:APP_MSG})}catch(e){if(e.name!=='AbortError')location.href='https://wa.me/?text='+encodeURIComponent(APP_MSG)}};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL)}catch(e){}$('shCopy').lastChild.textContent=' اتنسخ ✓';setTimeout(()=>$('shCopy').lastChild.textContent=' انسخيه',1500)};
+$('shInstall').onclick=async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('shInstall').hidden=true};
 /* ---------- البداية ---------- */
 caption();
 const ready=document.fonts?Promise.all([document.fonts.load(`400 40px Lalezar`),document.fonts.load(`900 40px Cairo`),document.fonts.load(`700 40px Cairo`)]).catch(()=>{}):Promise.resolve();
