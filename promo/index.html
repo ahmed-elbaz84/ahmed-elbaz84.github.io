@@ -149,6 +149,15 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .sheet[hidden]{display:none}
 .shbox{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(14px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 .qrimg{display:block;width:190px;height:190px;margin:4px auto 8px;border-radius:16px;background:#fff;padding:6px}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
+.shbox{transition:transform .2s}
+body{overscroll-behavior-y:contain}
+.ptr{position:fixed;top:0;left:50%;z-index:30;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;transform:translateY(-60px);opacity:0;pointer-events:none;color:var(--acc2)}
+.ptr svg{width:20px;height:20px}
+.ptr.go svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:40;background:#222;color:#fff;padding:9px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:.92}
 </style>
 </head>
 <body>
@@ -310,7 +319,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </section>
 </main>
 
-<div class="sheet" id="shareSheet" hidden><div class="shbox">
+<div class="sheet" id="shareSheet" hidden><div class="shbox"><div class="grab"></div>
   <h4 style="justify-content:center;font-size:18px">شاركي «إعلاني»</h4>
   <img src="qr.png" alt="كود التطبيق" class="qrimg">
   <p class="hint" style="text-align:center">اللي عايز التطبيق يصوّر الكود ده بكاميرا الموبايل، أو ابعتيله اللينك.</p>
@@ -319,6 +328,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
   <p class="hint" style="margin-top:10px">علشان يتثبّت كتطبيق: افتحي اللينك من Chrome ← ⋮ ← «تثبيت التطبيق»، أو من Samsung Internet ← ☰ ← «إضافة الصفحة إلى» ← «الشاشة الرئيسية».</p>
   <button class="cta" id="shClose">تمام</button>
 </div></div>
+
+<div class="ptr" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></div>
+<div class="toast" id="toast"></div>
 
 <nav class="nav">
   <button class="nv" data-view="assist"><svg><use href="#i-chat"/></svg><span>المساعد</span><b></b></button>
@@ -1023,14 +1035,18 @@ $('idea2').onclick=()=>surprise();
 /* ---------- الشاشات (التابات والخطوات) ---------- */
 let VIEW='assist',STEP=0;
 const STEPN=['البيانات','الصور','الشكل','الفيديو'];
-function go(v){
+const navStack=[];
+function remember(){try{sessionStorage.setItem('promo_nav',JSON.stringify({view:VIEW,step:STEP}))}catch(e){}}
+function go(v,fromBack){
+  if(typeof exitArmed!=='undefined'&&exitArmed){exitArmed=false;clearTimeout(exitT);guard()}
+  if(!fromBack&&v!==VIEW){navStack.push(VIEW);if(navStack.length>20)navStack.shift()}
   VIEW=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.view===v));
   if(v==='edit')showStep(STEP,true);
   if(v==='lib')renderLib();
   if(v==='video')refresh();
   if(v==='assist'){const c=$('chat');setTimeout(()=>c.scrollTop=c.scrollHeight,0)}
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);remember();
 }
 function showStep(n,keep){
   if(n>=3){go('video');return}
@@ -1038,7 +1054,7 @@ function showStep(n,keep){
   document.querySelectorAll('.step').forEach(x=>x.classList.toggle('on',+x.dataset.s===n));
   $('next').innerHTML=`التالي: ${STEPN[n+1]} <svg><use href="#i-arrow"/></svg>`;
   if(n===2)styleThumbs();
-  if(!keep)window.scrollTo(0,0);
+  if(!keep)window.scrollTo(0,0);remember();
 }
 document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelectorAll('.st').forEach(b=>b.onclick=()=>showStep(+b.dataset.step));
@@ -1155,18 +1171,58 @@ const APP_MSG='جرّبي «إعلاني» 🎬 بيعمل فيديو إعلان
 let installEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('shInstall').hidden=false});
 addEventListener('appinstalled',()=>{installEv=null;$('shInstall').hidden=true});
-$('shareApp').onclick=()=>{$('shareSheet').hidden=false};
-$('shClose').onclick=()=>{$('shareSheet').hidden=true};
-$('shareSheet').onclick=e=>{if(e.target.id==='shareSheet')$('shareSheet').hidden=true};
+$('shareApp').onclick=()=>openSheet();
+$('shClose').onclick=()=>closeSheet();
+$('shareSheet').onclick=e=>{if(e.target.id==='shareSheet')closeSheet()};
 $('shSend').onclick=async()=>{try{await navigator.share({title:'إعلاني',text:APP_MSG})}catch(e){if(e.name!=='AbortError')location.href='https://wa.me/?text='+encodeURIComponent(APP_MSG)}};
 $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL)}catch(e){}$('shCopy').lastChild.textContent=' اتنسخ ✓';setTimeout(()=>$('shCopy').lastChild.textContent=' انسخيه',1500)};
 $('shInstall').onclick=async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('shInstall').hidden=true};
+/* ---------- زرار الرجوع، والسحب لتحت ---------- */
+function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+function openSheet(){$('shareSheet').hidden=false}
+function closeSheet(){const b=$('shareSheet').querySelector('.shbox');b.style.transform='';$('shareSheet').hidden=true}
+// صفحة «حارسة» في الـ history: زرار الرجوع بيرجع جوه التطبيق بدل ما يقفله
+var exitArmed=false,exitT=null;
+function guard(){history.pushState({promo:1},'')}
+history.replaceState({promoRoot:1},'');guard();
+addEventListener('popstate',()=>{
+  if(!$('shareSheet').hidden){closeSheet();guard();return}
+  if(busy&&stopFn){stopFn(true);guard();return}
+  if(VIEW==='edit'&&STEP>0){showStep(STEP-1);guard();return}
+  if(VIEW!=='assist'){let p=navStack.pop();while(p===VIEW)p=navStack.pop();go(p||'assist',true);guard();return}
+  if(exitArmed)return;  // التانية: مفيش صفحة نرجعلها، فالتطبيق بيقفل
+  exitArmed=true;toast('دوسي رجوع تاني للخروج',2000);
+  exitT=setTimeout(()=>{exitArmed=false;guard()},2000);
+});
+// اسحبي اللوحة لتحت تقفل
+(()=>{const sh=$('shareSheet'),box=sh.querySelector('.shbox');let y0=null,dy=0;
+  box.addEventListener('touchstart',e=>{if(box.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;box.style.transition='none'},{passive:true});
+  box.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);box.style.transform=`translateY(${dy}px)`},{passive:true});
+  box.addEventListener('touchend',()=>{if(y0==null)return;box.style.transition='';if(dy>90){box.style.transform='translateY(100%)';setTimeout(closeSheet,180)}else box.style.transform='';y0=null});
+})();
+// اسحبي الصفحة لتحت تعمل ريفريش وترجع لنفس المكان
+(()=>{const ptr=$('ptr');let y0=null,dy=0,going=false;
+  addEventListener('touchstart',e=>{
+    if(going||busy||!$('shareSheet').hidden||window.scrollY>0)return;
+    const ch=e.target.closest&&e.target.closest('.chat,textarea,.seg,.styles');if(ch&&ch.scrollTop>0)return;
+    if(e.target.closest&&e.target.closest('textarea,input'))return;
+    y0=e.touches[0].clientY;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<0||window.scrollY>0){y0=null;ptr.style.opacity=0;return}
+    const d=Math.min(110,dy*.55);ptr.style.transform=`translateY(${d-48}px) rotate(${d*3}deg)`;ptr.style.opacity=Math.min(1,d/60)},{passive:true});
+  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;
+    if(dy*.55>=70){going=true;ptr.classList.add('go');ptr.style.transform='translateY(22px)';remember();try{save();await saveNow()}catch(e){}setTimeout(()=>location.reload(),250)}
+    else{ptr.style.transform='translateY(-60px)';ptr.style.opacity=0}});
+})();
 /* ---------- البداية ---------- */
 caption();
 const ready=document.fonts?Promise.all([document.fonts.load(`400 40px Lalezar`),document.fonts.load(`900 40px Cairo`),document.fonts.load(`700 40px Cairo`)]).catch(()=>{}):Promise.resolve();
 ready.then(refresh);refresh();
+let nav=null;try{nav=JSON.parse(sessionStorage.getItem('promo_nav')||'null')}catch(e){}
 go('assist');
-(async()=>{const had=await bootProjects();if(await takeShared())return;greet();if(had)go('edit')})();
+(async()=>{const had=await bootProjects();if(await takeShared())return;greet();
+  if(nav&&['assist','edit','video','lib'].includes(nav.view)){STEP=Math.min(2,Math.max(0,nav.step|0));go(nav.view,true)}else if(had)go('edit');
+  navStack.length=0;
+})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy&&stopFn){stopFn(true);$('status').textContent='اتوقف علشان خرجتي من البرنامج. جرّبي تاني وخلّي الشاشة مفتوحة.'}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>

@@ -1,6 +1,6 @@
 // صانع الإعلانات: always try the network first, fall back to the saved copy offline.
 // Bump CACHE on every change so phones pick up the new version.
-const CACHE='promo-v8';
+const CACHE='promo-v9';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png','./logo.svg','./qr.png'];
 const CDN=['https://fonts.googleapis.com/','https://fonts.gstatic.com/'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
