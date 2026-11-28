@@ -18,4 +18,5 @@ Read `HANDOVER.md` first. It has the full status, the data model, the sync and e
 ## Other app in this repo
 - `logy/` only redirects to Atelier Logy's new home, https://maltaha91115.github.io (repo `maltaha91115/maltaha91115.github.io`). Work on that app there.
 - `superclean/` is a separate app (Super Clean, the owner's wife's cleaning-products shop). Read `superclean/HANDOVER.md` before touching it, and bump `CACHE` in `superclean/sw.js` on every change there.
+- `promo/` is «صانع الإعلانات», a video ad maker for the owner's wife (cafes, restaurants, schools...). Read `promo/HANDOVER.md`; bump `CACHE` in `promo/sw.js` on every change.
 - `shop/` is the owner's demo copy of the Atelier Logy app with no Atelier Logy name, logo or photos (app name «حور» / «Hoor», «تطبيق حور», logo `shop/logo.svg`). It is for showing people: sample data only, `FB_CONFIG=null`, no Firebase, localStorage keys start with `shopdemo_`. Bump `CACHE` in `shop/sw.js` and `APP_VERSION` in `shop/index.html` together on every change there. To bring in newer features from Atelier Logy, copy its `index.html` and re-apply the renaming (never copy the real `FB_CONFIG`).
