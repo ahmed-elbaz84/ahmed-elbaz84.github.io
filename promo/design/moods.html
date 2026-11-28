@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أشكال صانع الإعلانات</title>
+<!-- Design proposals for the ad maker's own look (not the app itself). Rendered to moods.png / flow.png. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;700;900&family=Readex+Pro:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9e7ee;font-family:Cairo,sans-serif;padding:28px;color:#222}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cap{font:700 20px Cairo,sans-serif;color:#222}.cap small{display:block;font-weight:400;font-size:14px;color:#666;text-align:center}
+.phone{width:360px;height:760px;border-radius:44px;padding:10px;background:#111;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);font-family:var(--f);display:flex;flex-direction:column}
+.sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 13px system-ui;color:var(--ink);opacity:.8;direction:ltr}
+.body{flex:1;overflow:hidden;padding:2px 18px 0}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.lg{width:38px;height:38px;border-radius:12px;background:var(--lgbg);display:grid;place-items:center}
+.lg svg{width:20px;height:20px;color:var(--lgink)}
+.brand b{font:700 19px var(--fh)}.brand span{display:block;font-size:12px;color:var(--mute);margin-top:-2px}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--card)}
+.ib svg{width:18px;height:18px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.st{flex:1}.st i{display:block;height:5px;border-radius:9px;background:var(--line)}.st.done i{background:var(--acc)}.st.cur i{background:linear-gradient(90deg,var(--acc) 55%,var(--line) 55%)}
+.st span{display:block;font-size:11.5px;color:var(--mute);margin-top:5px;text-align:center}.st.cur span{color:var(--ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);backdrop-filter:blur(14px)}
+.prev{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.prev img{width:56px;height:100px;border-radius:12px;object-fit:cover}
+.prev h3{font:700 17px var(--fh)}.prev p{font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--acc2);border-radius:99px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.pbtn svg{width:13px;height:13px}
+h4{font:700 14.5px var(--fh);margin:4px 2px 8px;display:flex;justify-content:space-between}h4 small{font-weight:500;color:var(--mute);font-size:12px}
+.styles{display:flex;gap:8px;margin-bottom:14px}
+.sty{flex:1;text-align:center;font-size:11.5px;color:var(--mute)}
+.sty img{width:100%;aspect-ratio:9/15;object-fit:cover;border-radius:12px;border:2.5px solid transparent;display:block;margin-bottom:4px}
+.sty.on img{border-color:var(--acc)}.sty.on{color:var(--ink);font-weight:700}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg span{flex:1;text-align:center;font-size:12.5px;padding:6px 0;border-radius:9px;color:var(--mute)}
+.seg span.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ex{display:flex;align-items:center;gap:7px;padding:10px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;white-space:nowrap}
+.ex svg{width:20px;height:20px;color:var(--acc2);flex:none}
+.ex .tg{margin-right:auto;width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none}
+.ex .tg:after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.ex.on .tg{background:var(--acc)}.ex.on .tg:after{right:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:16px;background:var(--btn);color:var(--btnink);font:700 16px var(--fh);margin-bottom:12px}
+.cta svg{width:18px;height:18px}
+.nav{flex:none;height:72px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;background:var(--nav);border-top:1px solid var(--line)}
+.nv{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);width:70px}
+.nv svg{width:22px;height:22px}.nv.on{color:var(--acc2);font-weight:700}
+.nv.on b{display:block;width:4px;height:4px;border-radius:50%;background:var(--acc2)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:9px 13px;border-radius:18px;font-size:13.5px;line-height:1.55}
+.m.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.u{align-self:flex-end;background:var(--btn);color:var(--btnink);border-bottom-right-radius:6px}
+.qr{display:flex;flex-wrap:wrap;gap:6px}.qr span{border:1.5px solid var(--acc);color:var(--acc2);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700;background:var(--card)}
+.voice{display:flex;align-items:center;gap:8px}.voice i{flex:1;height:18px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);opacity:.6;border-radius:2px}
+.inp{position:absolute;bottom:84px;left:14px;right:14px;display:flex;gap:8px;align-items:center}
+.inp div{flex:1;height:46px;border-radius:23px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-size:13.5px;color:var(--mute)}
+.inp b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnink)}.inp b svg{width:20px;height:20px}
+/* library */
+.search{height:42px;border-radius:14px;background:var(--soft);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--mute);font-size:13.5px;margin-bottom:12px}.search svg{width:17px;height:17px}
+.chipsr{display:flex;gap:6px;margin-bottom:12px}.chipsr span{padding:5px 12px;border-radius:99px;font-size:12.5px;background:var(--soft);color:var(--mute)}.chipsr span.on{background:var(--btn);color:var(--btnink);font-weight:700}
+.it{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:8px}
+.it img{width:48px;height:84px;border-radius:10px;object-fit:cover}
+.it h5{font:700 15px var(--fh)}.it p{font-size:12px;color:var(--mute)}
+.tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.w{background:var(--soft);color:var(--acc2)}
+.fab{position:absolute;bottom:88px;left:18px;height:52px;padding:0 20px;border-radius:26px;background:var(--btn);color:var(--btnink);display:flex;align-items:center;gap:6px;font:700 15px var(--fh);box-shadow:0 8px 20px rgba(0,0,0,.25)}.fab svg{width:18px;height:18px}
+/* themes */
+.t1{--bg:#f7f7f5;--card:#fff;--ink:#111;--mute:#8b8b8b;--line:#ebebea;--acc:#111;--acc2:#111;--soft:#f0f0ee;--btn:#111;--btnink:#fff;--nav:#fff;--lgbg:#111;--lgink:#d6b36a;--r:18px;--sh:0 1px 2px rgba(0,0,0,.03);--f:'IBM Plex Sans Arabic',sans-serif;--fh:'IBM Plex Sans Arabic',sans-serif;--ok:#1f7a4d;--okbg:#e8f5ee}
+.t1 .st.done i,.t1 .st.cur i{--acc:#c7a35a}
+.t2{--bg:#0e0e12;--card:#18181e;--ink:#f3f3f6;--mute:#8d8d98;--line:#27272f;--acc:#ff5a4e;--acc2:#ff7a6e;--soft:#22222a;--btn:linear-gradient(135deg,#ff5a4e,#ff8a3d);--btnink:#fff;--nav:#121217;--lgbg:linear-gradient(135deg,#ff5a4e,#ff8a3d);--lgink:#fff;--r:18px;--sh:none;--f:Cairo,sans-serif;--fh:Cairo,sans-serif;--ok:#4ade80;--okbg:#16301f}
+.t3{--bg:linear-gradient(165deg,#ffe8dd,#efe6ff 50%,#ddf1ff);--card:rgba(255,255,255,.72);--ink:#28223d;--mute:#7d7795;--line:rgba(255,255,255,.9);--acc:#7c5cff;--acc2:#6a45f5;--soft:rgba(124,92,255,.1);--btn:linear-gradient(135deg,#7c5cff,#ff6fae);--btnink:#fff;--nav:rgba(255,255,255,.75);--lgbg:linear-gradient(135deg,#7c5cff,#ff6fae);--lgink:#fff;--r:22px;--sh:0 8px 24px rgba(90,60,180,.08);--f:'Readex Pro',sans-serif;--fh:'Readex Pro',sans-serif;--ok:#1d8a5a;--okbg:rgba(29,138,90,.12)}
+.t4{--bg:#f3ece2;--card:#fffaf2;--ink:#2a2823;--mute:#8d8373;--line:#e5dacb;--acc:#c4552f;--acc2:#b44a26;--soft:#efe4d4;--btn:#1f3b2f;--btnink:#f7efe1;--nav:#fffaf2;--lgbg:#1f3b2f;--lgink:#e9b48f;--r:16px;--sh:0 2px 8px rgba(80,50,20,.05);--f:Tajawal,sans-serif;--fh:'Reem Kufi',sans-serif;--ok:#2f6b4c;--okbg:#e3eee5}
+.t4 .cta{letter-spacing:.3px}
+</style>
+</head>
+<body>
+<div class="row" id="moods"></div>
+<div style="height:40px"></div>
+<div class="row" id="flow"></div>
+<script>
+const I={
+ logo:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7l1.5-4h14L18 7z"/><path d="M10 11v6l5-3z" fill="#fff" opacity=".9"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>',
+ folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
+ film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
+ truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17" cy="17.5" r="1.8" fill="currentColor"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const sb='<div class="sb"><span>9:41</span><span>●●● ▮</span></div>';
+const head=(sub)=>`<div class="top"><div class="brand"><div class="lg">${I.logo}</div><div><b>إعلاني</b><span>${sub}</span></div></div><div class="ib">${I.bell}</div></div>`;
+const nav=on=>`<div class="nav">${[['chat','المساعد'],['edit','الإعلان'],['film','الفيديو'],['folder','إعلاناتي']].map(([i,l])=>`<div class="nv${on===i?' on':''}">${I[i]}<span>${l}</span>${on===i?'<b></b>':''}</div>`).join('')}</div>`;
+function edit(){return `${sb}<div class="body">${head('صانع إعلانات الفيديو')}
+ <div class="steps">${[['done','البيانات'],['done','الصور'],['cur','الشكل'],['','الفيديو']].map(([c,l])=>`<div class="st ${c}"><i></i><span>${l}</span></div>`).join('')}</div>
+ <div class="card prev"><img src="s-classic.jpg"><div><h3>مطعم أبو علي</h3><p>مطعم · 6 مشاهد · 18 ثانية</p><span class="pbtn">${I.play} اتفرجي</span></div></div>
+ <h4>الستايل <small>🎲 فكرة مختلفة</small></h4>
+ <div class="styles">${[['classic','كلاسيك',1],['bold','جريء'],['neon','نيون'],['cards','كروت']].map(([k,l,on])=>`<div class="sty${on?' on':''}"><img src="s-${k}.jpg">${l}</div>`).join('')}</div>
+ <h4>الخلفية</h4>
+ <div class="seg"><span class="on">اللوجو</span><span>رسومات</span><span>صورة</span><span>أشكال</span></div>
+ <h4>الإضافات</h4>
+ <div class="grid">${[['truck','توصيل',1],['clock','مفتوحين يومياً'],['cal','احجز مكانك'],['card','فيزا',1]].map(([i,l,on])=>`<div class="ex${on?' on':''}">${I[i]}${l}<span class="tg"></span></div>`).join('')}</div>
+ <div class="cta">التالي: الفيديو ${I.arrow}</div></div>${nav('edit')}`}
+function assist(){return `${sb}<div class="body">${head('المساعد')}<div class="chat">
+ <div class="m b">أهلاً 👋 ابعتيلي تفاصيل الإعلان كتابة أو صوت، أو شيّريها من الواتساب.</div>
+ <div class="m u"><div class="voice">${I.play.replace('<svg','<svg width="14" height="14"')}<i></i>0:12</div></div>
+ <div class="m b">سمعت كده 👂 «مطعم أبو علي في المعادي، عندنا مشويات وتوصيل للبيت»<br>محتاجة بس رقم التليفون 📞</div>
+ <div class="m u">01123456789</div>
+ <div class="m b">تمام ✓ عملت الإعلان بستايل «جريء» وخلفية اللوجو.</div>
+ <div class="qr"><span>▶ اتفرجي</span><span>🎬 اعملي الفيديو</span><span>🎲 فكرة مختلفة</span></div></div></div>
+ <div class="inp"><div>اكتبي أو اتكلمي...</div><b>${I.mic}</b></div>${nav('chat')}`}
+function lib(){return `${sb}<div class="body">${head('إعلاناتي')}
+ <div class="search">${I.search} دوّري على عميل...</div>
+ <div class="chipsr"><span class="on">الكل</span><span>جاهز</span><span>مسودة</span><span>اتبعت</span></div>
+ ${[['p1','كافيه الياسمين','مدينة نصر · امبارح','ok','اتبعت للعميل'],['p2','مطعم أبو علي','المعادي · النهارده','w','جاهز'],['p3','باور جيم','الشيخ زايد · 25 نوفمبر','w','مسودة']].map(([im,n,s,c,t])=>`<div class="card it"><img src="${im}.jpg"><div><h5>${n}</h5><p>${s}</p><span class="tag ${c}">${t}</span></div></div>`).join('')}
+ </div><div class="fab">${I.plus} إعلان جديد</div>${nav('folder')}`}
+const T=[['t1','أبيض فاخر','هادي ونضيف، أبيض وأسود ولمسة دهبي'],['t2','ستوديو داكن','زي برامج المونتاج، غامق ومرجاني'],['t3','ناعم متدرج','ألوان باستيل وزجاج، مبهج وحديث'],['t4','دافي راقي','بيج وأخضر غامق وطوبي، شيك ومختلف']];
+document.getElementById('moods').innerHTML=T.map(([k,n,d],i)=>`<div class="col"><div class="phone"><div class="scr ${k}">${edit()}</div></div><div class="cap">${i+1}. ${n}<small>${d}</small></div></div>`).join('');
+const F=new URLSearchParams(location.search).get('flow')||'t2';
+document.getElementById('flow').innerHTML=[['المساعد',assist],['الإعلان',edit],['إعلاناتي',lib]].map(([n,f])=>`<div class="col"><div class="phone"><div class="scr ${F}">${f()}</div></div><div class="cap">${n}</div></div>`).join('');
+</script>
+</body>
+</html>
