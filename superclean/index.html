@@ -463,6 +463,12 @@ body.kb .stick{bottom:0}
 :root:not([data-skin]) .tag.ok,:root[data-skin=sc] .tag.ok{background:#efe5d0;color:#7a5c2c}
 :root:not([data-skin]) .kpi.good .ki,:root[data-skin=sc] .kpi.good .ki{background:#efe5d0;color:#8a6a35}
 .btn.wa{background:#f3ead8;border-color:#e2d2b0;color:#6e5226}
+.rol{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.ro{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--bg)}
+.ro .ron{min-width:24px;text-align:center;color:var(--mut);font-weight:700}
+.ro b{font-size:14px}
+.ro .btn{min-width:44px;padding:4px}
+.ro .btn:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -497,9 +503,10 @@ const egp=v=>fmt(v)+' ج.م';
 const today=()=>new Date().toLocaleDateString('en-CA');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0);
-const APP_V='26';
+const APP_V='27';
 /* what changed in each version; shown once after an update and from Settings ← «إيه الجديد؟». Add a line here with every new version. */
 const CHANGES=[
+  ['27',['ترتيب الأصناف: من المخزن ← «ترتيب الأصناف» حرّكي أي صنف لفوق أو لتحت أو لأول القايمة، والترتيب ده بيظهر في المخزن وفي الفاتورة.']],
   ['26',['اسم الورقة: من الإعدادات ← «بيانات الفاتورة» تقدري تختاري يتكتب فوق «فاتورة بيع» أو «فاتورة (غير ضريبية)» أو «إيصال بيع».','الفاتورة PDF بقت تطلع حتى لو النت ضعيف أو مقطوع.','لو فيه تعديلات لسه ما اترفعتش على الحساب، التطبيق هينبّهك قبل «خروج» عشان ما تضيعش.','في الإعدادات ← «نسخة احتياطية»: بقيتي تشوفي المساحة المستخدمة على الموبايل.','زرار «شارك التطبيق» اتشال، والتطبيق بقى للمحل بس.']],
   ['25',['ختم «تم التحصيل» على الفاتورة بقى بني فاتح بدل الأخضر، وكمان العلامات الخضرا في التطبيق بقت بني على ألوان الشعار.']],
   ['24',['شعار جديد للتطبيق: SC بالكحلي والدهبي.','شكل جديد للرئيسية: كارت المحل بالشعار، وزراير سريعة (فاتورة، عرض سعر، صنف، مصروف)، و«مطلوب منك النهارده» (مين عليه فلوس مع زرار «فكّريه» على الواتساب، والأصناف اللي قرّبت تخلص)، ورسم لمبيعات آخر 7 أيام.','خطوط جديدة أشيك.']],
@@ -814,7 +821,7 @@ const invItem=i=>`<div class="list"><div class="it" data-act="invoice:${esc(i.id
 function vStock(){
   const its=items();
   return `<section class="band">
-  <div class="sec">المخزن الرئيسي <span class="tag">${its.length} صنف</span><span class="sp"></span><button class="btn sm" data-act="go:supply">المتعاقد والموردين</button><button class="btn p sm" data-act="newitem">+ صنف جديد</button></div>
+  <div class="sec">المخزن الرئيسي <span class="tag">${its.length} صنف</span><span class="sp"></span><button class="btn sm" data-act="go:supply">المتعاقد والموردين</button><button class="btn sm" data-act="reorder">ترتيب الأصناف</button><button class="btn p sm" data-act="newitem">+ صنف جديد</button></div>
   <input class="search" id="sq" placeholder="ابحث باسم الصنف…" value="${esc(stockQ)}" type="search">
   <div class="chips">${[['all','الكل'],['low','النواقص'],['off','الخامل']].map(([k,l])=>`<button class="chip ${stockF===k?'on':''}" data-act="sf:${k}">${l}</button>`).join('')}</div>
   <div class="scroll"><table class="tbl"><thead><tr><th class="first">الصنف</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">السعر الأساسي</th><th class="n">سعر الشركة</th><th class="n pf">المكسب</th><th>ملاحظات</th></tr></thead>
@@ -823,6 +830,19 @@ function vStock(){
   <p class="mut" style="font-size:13px">اضغط على أي سطر لتعديل الاسم أو السعر أو الوحدة أو الكمية أو إضافة رصيد جديد.</p>
   </section>`;
 }
+/* item order (v27): the order here is the order in the stock list and on the invoice. Saved as items[].order = 1..n. */
+function reorderModal(){let ord=items().map(i=>i.id);const start=ord.join();
+  const row=(id,k)=>{const i=S.items[id]||{};return `<div class="ro"><span class="ron">${k+1}</span><b class="grow">${esc(i.name)}${i.active===false?' <span class="tag">خامل</span>':''}</b>
+    <button type="button" class="btn sm" data-mv="top|${k}" aria-label="أول القايمة" ${k?'':'disabled'}>⇈</button><button type="button" class="btn sm" data-mv="up|${k}" aria-label="لفوق" ${k?'':'disabled'}>↑</button><button type="button" class="btn sm" data-mv="down|${k}" aria-label="لتحت" ${k<ord.length-1?'':'disabled'}>↓</button></div>`};
+  openModal(`<h3>ترتيب الأصناف</h3><p class="mut" style="margin-top:0">حرّكي الصنف لفوق أو لتحت. نفس الترتيب ده هيظهر في المخزن وفي الفاتورة.</p>
+  <div id="rol" class="rol"></div><div class="acts" style="position:sticky;bottom:0;background:var(--card);padding-top:8px"><button class="btn p grow" type="button" id="rosave">حفظ الترتيب</button><button class="btn" type="button" id="rocancel">إلغاء</button></div>`,sh=>{
+    const L=sh.querySelector('#rol'),draw=()=>{L.innerHTML=ord.map(row).join('')};draw();
+    L.onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;const [m,ks]=b.dataset.mv.split('|'),k=+ks,[id]=ord.splice(k,1),to=m==='top'?0:m==='up'?k-1:k+1;
+      ord.splice(to,0,id);draw();const nb=L.querySelectorAll('.ro')[to];nb&&nb.scrollIntoView({block:'nearest'})};
+    sh.querySelector('#rocancel').onclick=()=>closeModal();
+    sh.querySelector('#rosave').onclick=async()=>{closeModal();if(ord.join()===start)return;
+      for(const [k,id] of ord.entries()){const i=S.items[id];if(i&&num(i.order)!==k+1)await put('items',id,{...i,order:k+1})}
+      toast('تم حفظ الترتيب');render()}})}
 function stockRows(){
   const q=stockQ.trim();
   const r=items().filter(i=>(!q||String(i.name).includes(q))&&(stockF==='all'||(stockF==='low'?i.active!==false&&num(i.qty)<=num(i.min):i.active===false)));
@@ -1376,7 +1396,7 @@ const A={
   collnone:async id=>{const i=S.invoices[id];if(!(await ask('إلغاء التحصيل؟ المدفوع هيتمسح والفاتورة هترجع «لسه ما اتحصّلتش».','إلغاء التحصيل')))return invModal(id);await put('invoices',id,{...S.invoices[id],paid:0,updated:Date.now()});toast('اتلغى التحصيل');render();invModal(id)},
   coll:v=>{draft.coll=v;if(v==='part'){const x=$('#ipaid');setTimeout(()=>x&&x.focus(),50)}recalc()},hide:id=>{const d=draft;delete d.q[id];delete d.p[id];d.hid=[...new Set([...(d.hid||[]),id])];invHidSave(d.hid);$('#ibody').innerHTML=invRowsHtml();recalc()},
   unhide:id=>{const d=draft;d.hid=(d.hid||[]).filter(x=>x!==id);invHidSave(d.hid);$('#ibody').innerHTML=invRowsHtml();recalc();toast('رجع لقايمة الفاتورة')},lowall:()=>{stockF='low';go('stock')},sf:k=>{stockF=k;render()},if:k=>{invF=k;render()},
-  item:id=>itemModal(id),duelist:()=>{invTab='inv';invF='due';go('invoices')},newitem:()=>itemModal(null),
+  item:id=>itemModal(id),reorder:()=>reorderModal(),duelist:()=>{invTab='inv';invF='due';go('invoices')},newitem:()=>itemModal(null),
   cust:id=>custModal(id),newcust:()=>custModal(null),
   custinv:id=>{closeModal();draft=newDraft(id);go('inv')},
   quickcust:()=>custModal(null,nid=>{draft.cust=nid;render()}),
