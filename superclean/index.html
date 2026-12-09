@@ -497,9 +497,10 @@ const egp=v=>fmt(v)+' ج.م';
 const today=()=>new Date().toLocaleDateString('en-CA');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0);
-const APP_V='25';
+const APP_V='26';
 /* what changed in each version; shown once after an update and from Settings ← «إيه الجديد؟». Add a line here with every new version. */
 const CHANGES=[
+  ['26',['اسم الورقة: من الإعدادات ← «بيانات الفاتورة» تقدري تختاري يتكتب فوق «فاتورة بيع» أو «فاتورة (غير ضريبية)» أو «إيصال بيع».','الفاتورة PDF بقت تطلع حتى لو النت ضعيف أو مقطوع.','لو فيه تعديلات لسه ما اترفعتش على الحساب، التطبيق هينبّهك قبل «خروج» عشان ما تضيعش.','في الإعدادات ← «نسخة احتياطية»: بقيتي تشوفي المساحة المستخدمة على الموبايل.','زرار «شارك التطبيق» اتشال، والتطبيق بقى للمحل بس.']],
   ['25',['ختم «تم التحصيل» على الفاتورة بقى بني فاتح بدل الأخضر، وكمان العلامات الخضرا في التطبيق بقت بني على ألوان الشعار.']],
   ['24',['شعار جديد للتطبيق: SC بالكحلي والدهبي.','شكل جديد للرئيسية: كارت المحل بالشعار، وزراير سريعة (فاتورة، عرض سعر، صنف، مصروف)، و«مطلوب منك النهارده» (مين عليه فلوس مع زرار «فكّريه» على الواتساب، والأصناف اللي قرّبت تخلص)، ورسم لمبيعات آخر 7 أيام.','خطوط جديدة أشيك.']],
   ['23',['شكل جديد أرقى: ألوان بترولي ودهبي، خطوط أشيك، كارت للمكسب، وأيقونات للأرقام، وشريط التنقل تحت بقى عايم.','الفاتورة والـ PDF بتصميم فخم: رأس غامق بالشعار وعنوان دهبي.','لسه تقدري تغيّري اللون من الإعدادات ← «شكل التطبيق».']],
@@ -512,6 +513,9 @@ const CHANGES=[
   ['14',['نسخة احتياطية يومية لوحدها على الحساب، وزرار «إرسال نسخة على الإيميل».','«نسيت الباسورد» بيبعت لينك تغيير الباسورد على الإيميل.']],
   ['13',['أي تعديل بيتحفظ على الموبايل الأول وبيترفع للحساب لوحده لما النت يرجع.']]];
 /* sharing + installing (?install=1 is the link inside the QR) */
+/* the title printed on an invoice (Settings ← بيانات الفاتورة). The PDF is not an official e-invoice from the Tax Authority, so the shop can pick a non-tax title. */
+const DOC_TITLES=['فاتورة بيع','فاتورة (غير ضريبية)','إيصال بيع'];
+const docTitle=()=>{const t=(S.settings&&S.settings.main&&S.settings.main.docTitle)||'';return DOC_TITLES.includes(t)?t:DOC_TITLES[0]};
 const SHARE_URL='https://ahmed-elbaz84.github.io/superclean/?install=1';
 const SHARE_TXT='لو البرنامج ساعدك في مشروعك شاركه مع غيرك. هيبدأ عنده فاضي، وأرقام وبيانات كل واحد خاصة بيه.';
 const QR_SVG='<svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR لتنزيل التطبيق"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM11 2h2v1h-2zM14 2h1v1h-1zM18 2h1v1h-1zM20 2h2v1h-2zM25 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h2v1h-2zM17 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h2v1h-2zM13 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM22 4h3v1h-3zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM13 5h2v1h-2zM20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h8v1h-8zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h1v1h-1zM19 7h1v1h-1zM22 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h3v1h-3zM16 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h4v1h-4zM2 10h1v1h-1zM4 10h5v1h-5zM12 10h1v1h-1zM15 10h2v1h-2zM19 10h1v1h-1zM21 10h2v1h-2zM24 10h3v1h-3zM28 10h5v1h-5zM2 11h3v1h-3zM6 11h2v1h-2zM12 11h2v1h-2zM15 11h1v1h-1zM19 11h3v1h-3zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h4v1h-4zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h1v1h-1zM24 12h1v1h-1zM27 12h2v1h-2zM30 12h1v1h-1zM32 12h2v1h-2zM6 13h2v1h-2zM9 13h3v1h-3zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h2v1h-2zM23 13h1v1h-1zM30 13h5v1h-5zM2 14h2v1h-2zM5 14h1v1h-1zM7 14h2v1h-2zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h3v1h-3zM21 14h2v1h-2zM24 14h1v1h-1zM27 14h1v1h-1zM29 14h3v1h-3zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM13 15h3v1h-3zM17 15h1v1h-1zM20 15h2v1h-2zM23 15h4v1h-4zM28 15h1v1h-1zM31 15h4v1h-4zM3 16h1v1h-1zM5 16h2v1h-2zM8 16h2v1h-2zM11 16h1v1h-1zM14 16h1v1h-1zM17 16h3v1h-3zM23 16h2v1h-2zM27 16h2v1h-2zM30 16h4v1h-4zM2 17h1v1h-1zM4 17h1v1h-1zM9 17h3v1h-3zM14 17h4v1h-4zM22 17h4v1h-4zM27 17h3v1h-3zM31 17h2v1h-2zM2 18h1v1h-1zM5 18h4v1h-4zM14 18h2v1h-2zM17 18h1v1h-1zM19 18h1v1h-1zM21 18h2v1h-2zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h2v1h-2zM14 19h1v1h-1zM18 19h1v1h-1zM20 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM28 19h2v1h-2zM31 19h4v1h-4zM2 20h1v1h-1zM4 20h8v1h-8zM14 20h2v1h-2zM17 20h2v1h-2zM20 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h2v1h-2zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM11 21h2v1h-2zM14 21h2v1h-2zM17 21h2v1h-2zM21 21h1v1h-1zM23 21h2v1h-2zM27 21h1v1h-1zM29 21h6v1h-6zM2 22h1v1h-1zM4 22h1v1h-1zM7 22h4v1h-4zM13 22h2v1h-2zM16 22h2v1h-2zM20 22h2v1h-2zM24 22h4v1h-4zM29 22h3v1h-3zM33 22h2v1h-2zM2 23h1v1h-1zM4 23h1v1h-1zM9 23h1v1h-1zM15 23h1v1h-1zM17 23h3v1h-3zM21 23h2v1h-2zM24 23h3v1h-3zM28 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM2 24h1v1h-1zM6 24h3v1h-3zM10 24h3v1h-3zM15 24h2v1h-2zM20 24h1v1h-1zM23 24h2v1h-2zM26 24h1v1h-1zM29 24h2v1h-2zM32 24h2v1h-2zM2 25h1v1h-1zM5 25h1v1h-1zM12 25h5v1h-5zM18 25h1v1h-1zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM31 25h3v1h-3zM2 26h2v1h-2zM6 26h1v1h-1zM8 26h2v1h-2zM11 26h3v1h-3zM18 26h2v1h-2zM21 26h2v1h-2zM24 26h7v1h-7zM33 26h1v1h-1zM10 27h1v1h-1zM12 27h3v1h-3zM18 27h2v1h-2zM21 27h3v1h-3zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM11 28h1v1h-1zM16 28h2v1h-2zM19 28h1v1h-1zM22 28h5v1h-5zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h2v1h-2zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h2v1h-2zM23 29h1v1h-1zM25 29h2v1h-2zM30 29h5v1h-5zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h2v1h-2zM18 30h1v1h-1zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM17 31h1v1h-1zM20 31h4v1h-4zM26 31h2v1h-2zM30 31h5v1h-5zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM13 32h3v1h-3zM17 32h2v1h-2zM22 32h1v1h-1zM28 32h2v1h-2zM31 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h5v1h-5zM17 33h1v1h-1zM20 33h1v1h-1zM23 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM10 34h2v1h-2zM16 34h2v1h-2zM19 34h1v1h-1zM24 34h4v1h-4zM29 34h1v1h-1zM31 34h1v1h-1zM33 34h1v1h-1z" fill="#000"/></svg>';
@@ -565,6 +569,14 @@ let outbox=jget(OB,{}),synced=false,syncing=false;const inflight=new Set();
 const owner=()=>{try{return localStorage.getItem(OW)||''}catch(e){return ''}};
 const setOwner=v=>{try{localStorage.setItem(OW,v)}catch(e){}};
 function saveLocal(){if(!jset(LS,S))toast('مساحة الحفظ على الموبايل مليانة')}
+/* rough share of the ~5 MB localStorage quota in use (browsers count UTF-16 characters) */
+function storePct(){try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}return Math.min(100,Math.round(n*2/(5*1024*1024)*100))}catch(e){return 0}}
+const lastBk=()=>{try{return localStorage.getItem('sc-lastbk')||''}catch(e){return ''}};
+const markBk=()=>{try{localStorage.setItem('sc-lastbk',today())}catch(e){}};
+/* phones without an account have no daily cloud copy: remind once a day after 7 days without a backup file */
+function bkNudge(){if(user||!list('items').length)return;const l=lastBk(),d=today();let seen='';try{seen=localStorage.getItem('sc-bknudge')||''}catch(e){}
+  if(seen===d)return;const days=l?Math.floor((Date.parse(d)-Date.parse(l))/864e5):99;if(days<7)return;
+  try{localStorage.setItem('sc-bknudge',d)}catch(e){}setTimeout(()=>toast(l?`بقالك ${days} يوم من غير نسخة احتياطية — من الإعدادات`:'البيانات على الموبايل ده بس — ابعتي نسخة احتياطية من الإعدادات'),3000)}
 function readLocal(){return jget(LS,null)}
 function loadLocal(){const d=readLocal();if(d){COLS.forEach(c=>S[c]=d[c]||{});return}
   COLS.forEach(c=>S[c]={});S.settings={main:{id:'main',seeded:true}};try{localStorage.setItem('sc-fresh','1');localStorage.setItem('sc-seenv',APP_V)}catch(e){}saveLocal()}
@@ -641,7 +653,7 @@ async function trySync(){
 }
 async function onUser(u){
   unsubs.forEach(f=>f());unsubs=[];synced=false;
-  if(!u){user=null;try{localStorage.removeItem('sc-acct')}catch(e){}loadLocal();setSync('local');render();return}
+  if(!u){user=null;try{localStorage.removeItem('sc-acct')}catch(e){}loadLocal();setSync('local');render();bkNudge();return}
   user=u;try{localStorage.setItem('sc-acct',u.email||'1')}catch(e){}
   const own=owner();
   if(!own||own===u.uid)loadLocal();else COLS.forEach(c=>S[c]={});
@@ -1077,7 +1089,7 @@ function paper(title,no,body){const s=st(),k=SKINS[skin()],ph=[s.phone,s.phone2]
   <div class="pfoot">${esc(s.footer)}${ph.length?`<br>للتواصل والطلبات: <b dir="ltr">${ph.map(esc).join('  |  ')}</b>`:''}${s.address?`<br>${esc(s.address)}`:''}</div></div>`}
 function invDoc(i,q){
   const s=st(),c=S.customers[i.cust]||{},full=!q&&num(i.total)>0&&due(i)<=0,vd=num(i.valid)||num(s.qvalid)||7;
-  return paper(q?'عرض سعر':'فاتورة بيع',`رقم ${esc(i.no)}`,`<div class="pinfo"><div><i class="l">${q?'مقدَّم إلى':'العميل'}</i><b>${esc(i.custName)}</b>${i.custPhone?`<small dir="ltr">${esc(i.custPhone)}</small>`:''}${c.address?`<small>${esc(c.address)}</small>`:''}</div>
+  return paper(q?'عرض سعر':docTitle(),`رقم ${esc(i.no)}`,`<div class="pinfo"><div><i class="l">${q?'مقدَّم إلى':'العميل'}</i><b>${esc(i.custName)}</b>${i.custPhone?`<small dir="ltr">${esc(i.custPhone)}</small>`:''}${c.address?`<small>${esc(c.address)}</small>`:''}</div>
   <div><i class="l">التاريخ</i><b>${esc(dmy(i.date))}</b></div><div><i class="l">${q?'صالح لمدة':'طريقة الدفع'}</i><b>${q?`${fmt(vd)} يوم`:esc(i.pay||'نقدي')}</b></div></div>
   <table><thead><tr><th>م</th><th>الصنف</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
   ${(i.lines||[]).map((l,k)=>`<tr><td>${k+1}</td><td>${esc(l.name)}</td><td>${esc(l.unit)}</td><td class="n">${fmt(l.qty)}</td><td class="n">${fmt(l.price)}</td><td class="n">${fmt(num(l.qty)*num(l.price))}</td></tr>`).join('')}</tbody></table>
@@ -1258,7 +1270,6 @@ function vMore(){const T=(v,t,s,ic)=>`<button class="tile" data-act="go:${v}"><s
   <button class="tile" data-act="quotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><b>عروض الأسعار</b><small>${list('quotes').length} عرض · تتحول لفاتورة بضغطة</small></button>
   ${T('expenses','المصروفات','نقل، أكياس، دعاية… تُخصم من المكسب','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>')}
   ${T('moves','حركة المخزن','كل إضافة وبيع وتعديل','<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>')}
-  <button class="tile" data-act="shareapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-3"/></svg><b>شارك التطبيق</b><small>كود QR لأي حد عنده مشروع</small></button>
   ${T('settings','الإعدادات','اسم المحل، رقم التواصل، النسخ الاحتياطي','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>')}
   </div></section>`}
 function vExpenses(){
@@ -1297,9 +1308,11 @@ function vSettings(){const s=st();
   <div class="g2">${f('crn','السجل التجاري (اختياري)',s.crn||'')}${f('taxid','البطاقة الضريبية (اختياري)',s.taxid||'')}</div>
   ${f('bank','بيانات التحويل على الفاتورة (انستاباي / محفظة / حساب بنك)',s.bank||'')}
   ${f('qvalid','عرض السعر صالح لمدة (يوم)',s.qvalid||'7','num')}
+  <label class="fld"><span>عنوان الورقة اللي بتطلع للعميل</span><select name="docTitle">${DOC_TITLES.map(t=>`<option${docTitle()===t?' selected':''}>${t}</option>`).join('')}</select></label>
   <button class="btn p" type="submit" style="width:100%">حفظ الإعدادات</button></form>
   ${acctCard()}
   <div class="card"><h2>نسخة احتياطية</h2><p class="mut" style="margin-top:0">${user?`كل يوم بتتعمل نسخة لوحدها على الحساب (آخر 7 أيام)${s.bkCloud?` — آخر نسخة: <b>${esc(s.bkCloud)}</b>`:''}.`:'البيانات محفوظة على الموبايل ده بس. اعمل دخول بحساب أو ابعت نسخة على الإيميل كل فترة.'}</p>
+  <p class="mut" style="font-size:12px;margin:0 0 8px">مساحة الحفظ على الموبايل: <b>${storePct()}%</b> مستخدمة${storePct()>=70?' — <b style="color:var(--bad,#b3261e)">قربت تخلص، ابعتي نسخة احتياطية</b>':''}${!user?` · آخر نسخة: <b>${esc(lastBk()||'لسه')}</b>`:''}</p>
   <button class="btn p" style="width:100%" data-act="mailbk">إرسال نسخة على الإيميل</button>
   <div class="acts" style="margin-top:8px">${user?'<button class="btn grow" data-act="cloudbk">النسخ التلقائية</button>':''}<button class="btn grow" data-act="export">تنزيل ملف</button><button class="btn grow" data-act="import">استرجاع من ملف</button></div></div>
   ${user?`<form class="card" id="bkf"><h2>إرسال تلقائي على الإيميل كل يوم</h2>
@@ -1308,9 +1321,9 @@ function vSettings(){const s=st();
   ${f('bkUrl','رابط الإرسال (Web app URL)',s.bkUrl,'url','dir="ltr" placeholder="https://script.google.com/macros/s/…/exec"')}
   <div class="acts"><button class="btn p grow" type="submit">حفظ</button><button class="btn grow" type="button" data-act="copyscript">نسخ كود الإرسال</button></div></form>`:''}
   <div class="card"><h2>التحديث</h2><p class="mut" style="margin-top:0">إنت على إصدار ${APP_V}. لو اتعمل تعديل جديد ومش ظاهر، اضغط هنا. البيانات مش هتتمسح.</p><div class="acts"><button class="btn p grow" data-act="forceupdate">تحديث لآخر نسخة</button><button class="btn grow" data-act="whatsnew">إيه الجديد؟</button></div></div>
-  <div class="card"><h2>تثبيت التطبيق على الموبايل <span class="tag">إصدار ${APP_V}</span></h2><p style="margin:0" class="mut">افتح <b dir="ltr">ahmed-elbaz84.github.io/superclean</b> في المتصفح ثم: <b>أندرويد</b>: القائمة ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». <b>آيفون (سفاري)</b>: زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أي تحديث جديد بيوصل لوحده لما تفتح التطبيق والنت شغال.</p>${standalone()?'':`<button class="btn p" style="width:100%;margin-top:10px" data-act="install" data-inst ${bip?'':'hidden'}>تثبيت التطبيق</button>`}<button class="btn" style="width:100%;margin-top:8px" data-act="shareapp">شارك التطبيق مع حد تاني (QR)</button></div></section>`}
+  <div class="card"><h2>تثبيت التطبيق على الموبايل <span class="tag">إصدار ${APP_V}</span></h2><p style="margin:0" class="mut">افتح <b dir="ltr">ahmed-elbaz84.github.io/superclean</b> في المتصفح ثم: <b>أندرويد</b>: القائمة ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». <b>آيفون (سفاري)</b>: زر المشاركة ← «إضافة إلى الشاشة الرئيسية». أي تحديث جديد بيوصل لوحده لما تفتح التطبيق والنت شغال.</p>${standalone()?'':`<button class="btn p" style="width:100%;margin-top:10px" data-act="install" data-inst ${bip?'':'hidden'}>تثبيت التطبيق</button>`}</div></section>`}
 async function exportData(){const data=JSON.stringify({app:'superclean',at:new Date().toISOString(),data:Object.fromEntries(COLS.map(c=>[c,S[c]]))});
-  saveBlob(new Blob([data],{type:'application/json'}),`superclean-backup-${today()}.json`);toast('تم تنزيل النسخة الاحتياطية')}
+  saveBlob(new Blob([data],{type:'application/json'}),`superclean-backup-${today()}.json`);markBk();toast('تم تنزيل النسخة الاحتياطية')}
 async function restoreObj(d){toast('جاري الاسترجاع…');let n=0;for(const c of COLS)for(const [id,o] of Object.entries((d&&d[c])||{})){if(!/^[\w-]{1,60}$/.test(id)||!o||typeof o!=='object'||Array.isArray(o))continue;await put(c,id,o);n++}
   if(!n)return toast('الملف مفيهوش بيانات من Super Clean');toast('تم الاسترجاع');render()}
 async function importData(file){try{const j=JSON.parse(await file.text()),d=j.data||j;if(!(await ask('استرجاع البيانات من الملف؟ السجلات الموجودة بنفس الرقم ستُستبدل.','استرجاع',false)))return;
@@ -1350,8 +1363,8 @@ async function cloudList(){
       try{let str='';for(let k=0;k<num(o.parts);k++)str+=(await bkCol('sc_bkparts').doc(o.id+'_'+k).get()).data().s;closeModal();await restoreObj(JSON.parse(await ungz(o.z,str)).data)}catch(e){toast('مش قادر أجيب النسخة، اتأكد من النت')}}))
   }catch(e){openModal('<h3>النسخ التلقائية</h3><p>مش قادر أوصل للحساب دلوقتي، اتأكد من النت وجرب تاني.</p><div class="acts"><button class="btn" data-act="close">قفل</button></div>')}}
 async function mailBackup(){const name=BKN+today()+'.json',file=new File([bkJSON()],name,{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Super Clean — نسخة احتياطية '+today(),text:'نسخة احتياطية من Super Clean ('+bkSummary()+')'});if(user)setMain({bkShared:today()});return}}catch(e){if(e&&e.name==='AbortError')return}
-  saveBlob(file,name);toast('الموبايل ده مش بيدعم المشاركة، الملف اتنزّل — ابعته على الإيميل من التنزيلات')}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Super Clean — نسخة احتياطية '+today(),text:'نسخة احتياطية من Super Clean ('+bkSummary()+')'});markBk();if(user)setMain({bkShared:today()});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveBlob(file,name);markBk();toast('الموبايل ده مش بيدعم المشاركة، الملف اتنزّل — ابعته على الإيميل من التنزيلات')}
 function mailScript(){const to=(st().bkTo||'').split(/[\s,;]+/).filter(Boolean).join(',')||'EMAIL1@gmail.com,EMAIL2@gmail.com';
   return `// Super Clean — إرسال نسخة احتياطية يومية على الإيميل\nconst TO='${to.replace(/[^\w.@+,-]/g,'')}';\nfunction doPost(e){\n  const j=JSON.parse(e.postData.contents);\n  const blob=Utilities.newBlob(j.file,'application/json',j.name);\n  MailApp.sendEmail({to:TO,subject:'Super Clean — نسخة احتياطية '+j.date,\n    body:'نسخة احتياطية تلقائية من تطبيق Super Clean ('+j.summary+').\\nلو احتجتها: افتح التطبيق ← المزيد ← الإعدادات ← استرجاع من ملف، واختار الملف ده.',\n    attachments:[blob]});\n  return ContentService.createTextOutput('ok');\n}\n`}
 
@@ -1373,7 +1386,9 @@ const A={
   clearinv:async()=>{if(chosen().length&&!(await ask('تفريغ الفاتورة الحالية؟','تفريغ')))return;draft=null;saveDraft();show('inv')},
   saveinv:(a,b)=>saveInv(b),
   pdf:(id,b)=>makePdf(id,b),sharepdf:(id,b)=>makePdf(id,b,true),
-  signup:()=>auth('up'),forgot:()=>auth('forgot'),signout:async()=>{if(await ask('خروج من الحساب على الموبايل ده؟','خروج')){await fb.auth().signOut();toast('خرجت من الحساب')}},
+  signup:()=>auth('up'),forgot:()=>auth('forgot'),signout:async()=>{let n=Object.keys(outbox).length;if(n&&navigator.onLine){flush();await new Promise(r=>setTimeout(r,2500));n=Object.keys(outbox).length}
+    if(!(await ask(n?`فيه ${n} تعديل لسه ما اترفعش على الحساب. لو خرجتي دلوقتي ممكن يضيعوا. الأحسن تستني لما النت يشتغل وعلامة المزامنة تبقى تمام. تخرجي برضه؟`:'خروج من الحساب على الموبايل ده؟',n?'خروج برضه':'خروج')))return;
+    await fb.auth().signOut();toast('خرجت من الحساب')},
   copyinv:async id=>{try{await navigator.clipboard.writeText(waText(S.invoices[id]));toast('تم النسخ')}catch(e){toast('تعذر النسخ')}},
   editinv:id=>{const i=S.invoices[id];closeModal();invSel='sel';invItemQ='';draft=toDraft(i,{id,date:i.date,paid:String(i.paid),coll:num(i.paid)>=num(i.total)?'full':num(i.paid)>0?'part':'no'});delete draft.hid;saveDraft();go('inv')},
   dupinv:id=>{const i=S.invoices[id];closeModal();invSel='sel';invItemQ='';draft=toDraft(i,{},true);saveDraft();go('inv');toast('فاتورة جديدة بنفس الأصناف — راجعيها واحفظي')},
