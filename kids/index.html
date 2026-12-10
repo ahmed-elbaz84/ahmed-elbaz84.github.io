@@ -475,7 +475,7 @@ function drawMap(){
 $('#bPlay').addEventListener('click',()=>{sess=buildSession(cur);show('play');runStep()});
 // أخوه الصغير معاه: أسئلة سهلة، ومش بتتحسب في التقييم
 $('#bBro').addEventListener('click',()=>{const b=buildSession(cur);sess={steps:b.steps.filter(x=>!x.cross&&x.type!=='crossIntro'),i:0,easy:true};show('play');runStep()});
-$('#bLook').addEventListener('click',()=>{const ids=shuffle(C.items.filter(i=>i.cat!=='colors').map(i=>i.id)).slice(0,6);sess={steps:ids.map(id=>({type:'learn',item:id})),i:0,look:true};show('play');runStep()});
+$('#bLook').addEventListener('click',()=>{const vp=vocabPool(cur);const ids=shuffle(vp.length?vp:C.items.filter(i=>i.cat!=='colors').map(i=>i.id)).slice(0,4);sess={steps:ids.map(id=>({type:'learn',item:id})),i:0,look:true};show('play');runStep()});
 let backAt=0;$('#pBack').addEventListener('click',()=>{if(Date.now()-backAt>2500){backAt=Date.now();toast('دوس تاني علشان ترجع');return}try{speechSynthesis.cancel()}catch(e){}openHome(false)});
 $('#pSay').addEventListener('click',()=>{if(sess&&sess.sayNow)speak(sess.sayNow)});
 
@@ -567,9 +567,10 @@ function finishSession(){
     else{x.h=x.h.slice(-3);msg='حلو أوي! نتمرن شوية ونرجعلها'}
     save();
   }
-  if(sess.look)msg='شوفنا صور حلوة!';
+  if(sess.look)msg='شوفنا صور حلوة! يلا نلعب ونجاوب؟';
   $('#pText').textContent=msg;sess.sayNow=[['ar',msg]];
-  $('#pStage').innerHTML=`<div class="card1" style="max-height:48vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="fHome">🏠 الخريطة</button></div>`;
+  $('#pStage').innerHTML=`<div class="card1" style="max-height:48vh"><img src="${img('dog')}" alt=""></div><div class="acts">${sess.look?'<button class="ab g" id="fPlay">▶ يلا نلعب</button>':''}<button class="ab${sess.look?' gr':' g'}" id="fHome">🏠 الخريطة</button></div>`;
+  if(sess.look)$('#fPlay').onclick=()=>{sess=buildSession(cur);runStep()};
   speak([['ar',msg]]);$('#fHome').onclick=()=>openHome(false);
 }
 
