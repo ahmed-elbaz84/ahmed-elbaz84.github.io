@@ -61,7 +61,7 @@ h1,h2,h3{margin:0 0 .4em;line-height:1.2}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dots i.d{background:var(--grass)}
 .prompt{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;text-align:center}
-.prompt .t{font-size:clamp(22px,4.4vw,36px);font-weight:800}
+.prompt .t{unicode-bidi:plaintext;font-size:clamp(22px,4.4vw,36px);font-weight:800}
 .say{width:60px;height:60px;border-radius:50%;background:var(--sun);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .say svg{width:30px;height:30px}
 .stage{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:0}
@@ -120,6 +120,7 @@ h1,h2,h3{margin:0 0 .4em;line-height:1.2}
 .pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;max-width:820px;width:100%;margin-inline:auto}
 .pc h3{font-size:19px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lnk{background:none;color:var(--sky);font-weight:700;text-decoration:underline;padding:2px 4px;font-size:14px}
 .pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700;white-space:nowrap}
 .s0{background:#e7ecf0;color:#4b5966}.s1{background:#fff0c2;color:#7a5600}.s2{background:var(--grass2);color:#1e6b3b}
 .skill{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -300,18 +301,18 @@ const SHAPES={circle:['الدايرة','Circle','<circle cx="50" cy="50" r="40" 
 const SK=[
   vocab('animals','الحيوانات'),vocab('food','الأكل والفاكهة'),vocab('home','حاجات البيت'),
   {id:'colors',name:'الألوان',stages:[{d:'أحمر وأصفر، اختيارين',gen:()=>qColor(['red','yellow'],2,'ar')},{d:'4 ألوان، 3 اختيارات',gen:()=>qColor(['red','yellow','blue','green'],3,'ar')},{d:'الـ4 ألوان بالإنجليزي',gen:()=>qColor(['red','yellow','blue','green'],3,'en')},{d:'ألوان أكتر: برتقاني وبنفسجي وأبيض',a5:1,gen:()=>qColor(Object.keys(COLORS),4,pick(['ar','en']))}]},
-  {id:'count',name:'العدّ',stages:[{d:'من 1 لـ3',gen:()=>qCount(1,3,2,'ar')},{d:'من 1 لـ5',gen:()=>qCount(1,5,3,'ar')},{d:'فين الأكتر؟',gen:()=>qMore()},{d:'من 1 لـ5 بالإنجليزي',gen:()=>qCount(1,5,3,'en')},{d:'من 1 لـ10 بالإنجليزي',a5:1,gen:()=>qCount(3,10,3,'en')}]},
+  {id:'count',name:'العدّ والأرقام',stages:[{d:'يعدّ حاجات لحد 5',gen:()=>qCount(1,5,3,'ar')},{d:'يعدّ حاجات لحد 10',gen:()=>qCount(4,10,3,'ar')},{d:'يعرف الرقم المكتوب من 1 لـ10',gen:()=>qNumeral(1,10,'ar')},{d:'يوصّل الرقم بالعدد',gen:()=>qMatch(1,10)},{d:'أكتر وأقل لحد 10',gen:()=>qMore(10)},{d:'من 1 لـ10 بالإنجليزي',gen:()=>pick([qCount,qNumeral])===qCount?qCount(1,10,3,'en'):qNumeral(1,10,'en')}]},
   {id:'shapes',name:'الأشكال',stages:[{d:'دايرة ومربع',gen:()=>qShape(['circle','square'],2,'ar')},{d:'+ مثلث',gen:()=>qShape(['circle','square','triangle'],3,'ar')},{d:'بالإنجليزي + نجمة',gen:()=>qShape(['circle','square','triangle','star'],3,'en')},{d:'+ مستطيل وقلب',a5:1,gen:()=>qShape(Object.keys(SHAPES),4,pick(['ar','en']))}]},
   {id:'think',name:'التفكير',stages:[{d:'المختلف من 3',gen:()=>qOdd(3)},{d:'كمّل النمط (أ ب أ ب)',gen:()=>qPattern(2)},{d:'المختلف من 4',a5:1,gen:()=>qOdd(4)},{d:'نمط أصعب (أ ب ج)',a5:1,gen:()=>qPattern(3)}]},
   vocab('vehicles','المواصلات'),vocab('body','جسم الإنسان'),
-  {id:'harf',name:'الحروف العربي',kg:true,stages:[{d:'ب و ت',gen:()=>qHarf('بت')},{d:'+ ج و ق',gen:()=>qHarf('بتجق')},{d:'+ ف و س و ك',gen:()=>qHarf('بتجقفسك')},{d:'حروف أكتر',a5:1,gen:()=>qHarf('ابتجحخسعفقكمط')}]},
-  {id:'letters',name:'الحروف الإنجليزي',kg:true,stages:[{d:'A و B',gen:()=>qLetter('AB')},{d:'+ C و D',gen:()=>qLetter('ABCD')},{d:'+ E و G و H',gen:()=>qLetter('ABCDEGH')},{d:'حروف أكتر',a5:1,gen:()=>qLetter('ABCDEGHLOST')}]}
+  {id:'harf',name:'الحروف العربي',kg:true,stages:[{d:'شكل الحرف: ب م س',gen:()=>qShapeL('بمس','ar')},{d:'+ ت ف ك',gen:()=>qShapeL('بمستفك','ar')},{d:'الصورة بتبدأ بأنهي حرف؟',gen:()=>qStarts('بمستفك','ar')},{d:'+ ج ع ق ح',gen:()=>pick([qShapeL,qStarts])('بمستفكجعقح','ar')},{d:'حروف أكتر',a5:1,gen:()=>pick([qShapeL,qStarts])('ابتجحخسعفقكمط','ar')}]},
+  {id:'letters',name:'الحروف الإنجليزي',kg:true,stages:[{d:'شكل الحرف: A M S',gen:()=>qShapeL('AMS','en')},{d:'+ C T B',gen:()=>qShapeL('AMSCTB','en')},{d:'الصورة بتبدأ بأنهي حرف؟',gen:()=>qStarts('AMSCTB','en')},{d:'+ D E G H',gen:()=>pick([qShapeL,qStarts])('AMSCTDEGH','en')},{d:'حروف أكتر',a5:1,gen:()=>pick([qShapeL,qStarts])('ABCDEGHLOST','en')}]},
 ];
 const VOC=['animals','food','home','vehicles','body'];
 // المهارات بتتفتح واحدة واحدة: 3 في الأول، وكل ما مهارة تطلع مرحلة تتفتح محطة جديدة.
-const OPEN_ORDER=['animals','colors','count','food','shapes','home','harf','think','letters','vehicles','body'];
+const OPEN_ORDER=['animals','count','harf','letters','colors','food','shapes','home','think','vehicles','body'];
 const ageSkills=k=>{const b=band(k).id;if(b==='book')return[];return OPEN_ORDER.map(id=>SK.find(s=>s.id===id)).filter(s=>s&&!(s.kg&&b==='b3')&&!(VOC.includes(s.id)&&ofCat(s.id).length<4))};
-const openCount=k=>3+ageSkills(k).filter(s=>S(k,s.id).st>=1).length;
+const openCount=k=>3+(P(k).extra||0)+ageSkills(k).filter(s=>S(k,s.id).st>=1).length;
 const skillsFor=k=>ageSkills(k).slice(0,openCount(k));
 const nextSkill=k=>ageSkills(k)[openCount(k)]||null;
 const stg=(k,s)=>s.stages.filter(t=>!t.a5||kidMonths(k)>=60);
@@ -320,7 +321,7 @@ const S=(k,id)=>{const p=P(k);return p.sk[id]||(p.sk[id]={st:0,h:[],pass:[]})};
 const status=(k,s)=>{const x=S(k,s.id);if(x.st>=stg(k,s).length)return 2;if(x.st===0&&x.h.length<5)return 0;return 1};
 const STN=['لسه بنتعرف','بيتعلم','اتقنها'];
 // لو جاوب صح لوحده من أول مرة 5 من آخر 6، تيجي «مغامرة بندق» على طول (من غير ما نستنى أيام).
-const readyCross=(k,s)=>{const x=S(k,s.id);if(x.st>=stg(k,s).length||x.h.length<6)return false;return x.h.slice(-6).filter(Boolean).length>=5};
+const readyCross=(k,s)=>{const x=S(k,s.id);if(x.st>=stg(k,s).length)return false;if(!x.pl)return true;if(x.h.length<6)return false;return x.h.slice(-6).filter(Boolean).length>=5};
 
 /* ========== أنواع الأسئلة ========== */
 function itemPick(ids){
@@ -349,19 +350,46 @@ function qColor(cols,n,lang){
 }
 const AR_N=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة','عشرة'];
 const EN_N=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-const numHtml=v=>`<div class="stack2"><span class="num">${v}</span><span class="dotsN">${'<i></i>'.repeat(v)}</span></div>`;
+const numHtml=(v,l,dots)=>`<div class="stack2"><span class="num">${digit(v,l)}</span>${dots?`<span class="dotsN">${'<i></i>'.repeat(v)}</span>`:''}</div>`;
 function qCount(lo,hi,n,lang){
   const v=lo+rnd(hi-lo+1);const it=IT[pick(['duck','apple','banana','ball','fish','car','bird','orange','strawberry'].filter(x=>IT[x]))];
   const opts=new Set([v]);while(opts.size<n){const o=Math.max(1,Math.min(hi,v+pick([-2,-1,1,2])));opts.add(o)}
-  const ar='عدّ معايا. كام '+it.ar+'؟',en='How many '+it.en.toLowerCase()+(v>1?'s':'')+'?';
-  return{kind:'pick',show:Array(v).fill(`<div class="p"><img src="${img(it.id)}" alt=""></div>`).join(''),text:lang==='ar'?ar:en,say:lang==='ar'?[['ar',ar]]:[['en',en]],choices:shuffle([...opts]).map(o=>({id:'n'+o,ok:o===v,html:numHtml(o)})),answer:()=>[['ar',AR_N[v]],['en',EN_N[v]]]};
+  const ar='عدّ معايا. كام '+it.ar+'؟',en='How many '+it.en.toLowerCase()+(v>1&&!/s$/.test(it.en)?'s':'')+'?';
+  return{kind:'pick',show:Array(v).fill(`<div class="p"><img src="${img(it.id)}" alt=""></div>`).join(''),text:lang==='ar'?ar:en,say:lang==='ar'?[['ar',ar]]:[['en',en]],choices:shuffle([...opts]).map(o=>({id:'n'+o,ok:o===v,html:numHtml(o,lang,hi<=5)})),answer:()=>[['ar',AR_N[v]],['en',EN_N[v]]]};
 }
-function qMore(){
-  const it=IT[pick(['apple','duck','ball','banana'].filter(x=>IT[x]))];
-  let a=1+rnd(5),b=1+rnd(5);while(a===b)b=1+rnd(5);
+const AR_D='٠١٢٣٤٥٦٧٨٩',digit=(v,l)=>l==='ar'?String(v).split('').map(c=>AR_D[+c]).join(''):String(v);
+function qNumeral(lo,hi,lang){
+  const v=lo+rnd(hi-lo+1);const opts=new Set([v]);while(opts.size<3)opts.add(lo+rnd(hi-lo+1));
+  const ar='فين رقم '+AR_N[v]+'؟',en='Where is number '+EN_N[v]+'?';
+  return{kind:'pick',text:lang==='ar'?ar:en,say:lang==='ar'?[['ar',ar]]:[['en',en]],choices:shuffle([...opts]).map(o=>({id:'n'+o,ok:o===v,html:`<span class="num">${digit(o,lang)}</span>`})),answer:()=>[['ar',AR_N[v]],['en',EN_N[v]]]};
+}
+function qMatch(lo,hi){
+  const it=IT[pick(['apple','duck','banana','car','orange','strawberry'].filter(x=>IT[x]))];
+  const v=lo+rnd(hi-lo+1);const opts=new Set([v]);while(opts.size<3){const o=Math.max(1,Math.min(hi,v+pick([-3,-2,-1,1,2,3])));opts.add(o)}
+  const grp=n=>`<div class="show" style="padding:6px;gap:4px">${Array(n).fill(`<div class="p" style="width:clamp(26px,4.5vw,46px)"><img src="${img(it.id)}" alt=""></div>`).join('')}</div>`;
+  const ar='فين اللي فيها '+AR_N[v]+'؟';
+  return{kind:'pick',show:`<div class="letter">${digit(v,'ar')}</div>`,text:ar,say:[['ar',ar]],choices:shuffle([...opts]).map(o=>({id:'m'+o,ok:o===v,html:grp(o)})),answer:()=>[['ar',AR_N[v]],['en',EN_N[v]]]};
+}
+const AR_L={'ا':'ألف','ب':'باء','ت':'تاء','ج':'جيم','ح':'حاء','خ':'خاء','س':'سين','ع':'عين','ف':'فاء','ق':'قاف','ك':'كاف','م':'ميم','ط':'طاء'};
+const wordFor=(L,lang)=>C.items.filter(i=>i.cat!=='colors'&&(lang==='ar'?norm(i.ar[0])===L:i.en[0]===L));
+function qShapeL(set,lang){
+  const L=pick(set.split(''));const others=shuffle(set.split('').filter(c=>c!==L)).slice(0,2);
+  const w=pick(wordFor(L,lang));
+  const ar='فين حرف '+(AR_L[L]||L)+'؟',en='Where is the letter '+L+'?';
+  return{kind:'pick',text:lang==='ar'?ar:en,say:lang==='ar'?[['ar',ar]]:[['en',en]],choices:shuffle([L,...others]).map(c=>({id:'L'+c,ok:c===L,html:`<span class="num" style="font-size:clamp(60px,12vw,110px)">${c}</span>`})),answer:()=>lang==='ar'?[['ar',(AR_L[L]||L)+(w?'، زي '+w.ar:'')]]:[['en',L+(w?' for '+w.en:'')]]};
+}
+function qStarts(set,lang){
+  const has=set.split('').filter(c=>wordFor(c,lang).length);const L=pick(has);const it=pick(wordFor(L,lang));
+  const others=shuffle(set.split('').filter(c=>c!==L)).slice(0,2);
+  const ar=it.ar+' بتبدأ بأنهي حرف؟',en=it.en+' starts with which letter?';
+  return{kind:'pick',show:`<div class="p" style="width:clamp(120px,22vw,200px)"><img src="${img(it.id)}" alt=""></div>`,text:lang==='ar'?ar:en,say:lang==='ar'?[['ar',ar]]:[['en',en]],choices:shuffle([L,...others]).map(c=>({id:'L'+c,ok:c===L,html:`<span class="num" style="font-size:clamp(60px,12vw,110px)">${c}</span>`})),answer:()=>lang==='ar'?[['ar',it.ar+' بتبدأ بحرف '+(AR_L[L]||L)]]:[['en',it.en+' starts with '+L]]};
+}
+function qMore(max){
+  max=max||5;const it=IT[pick(['apple','duck','ball','banana'].filter(x=>IT[x]))];
+  let a=1+rnd(max),b=1+rnd(max);while(a===b)b=1+rnd(max);const less=max>5&&Math.random()<.5;
   const grp=v=>`<div class="show" style="padding:8px">${Array(v).fill(`<div class="p" style="width:clamp(40px,7vw,64px)"><img src="${img(it.id)}" alt=""></div>`).join('')}</div>`;
-  const ar=pick(['فين الأكتر؟','أنهي فيه '+it.ar+' أكتر؟']);
-  return{kind:'pick',text:ar,say:[['ar',ar]],choices:[{id:'a',ok:a>b,html:grp(a)},{id:'b',ok:b>a,html:grp(b)}],answer:()=>[['ar','ده الأكتر'],['en','More']]};
+  const ar=less?'فين الأقل؟':pick(['فين الأكتر؟','أنهي فيه '+it.ar+' أكتر؟']);
+  return{kind:'pick',text:ar,say:[['ar',ar]],choices:[{id:'a',ok:less?a<b:a>b,html:grp(a)},{id:'b',ok:less?b<a:b>a,html:grp(b)}],answer:()=>less?[['ar','ده الأقل'],['en','Less']]:[['ar','ده الأكتر'],['en','More']]};
 }
 function qShape(keys,n,lang){
   const t=pick(keys);const others=shuffle(keys.filter(k=>k!==t)).slice(0,n-1);const s=SHAPES[t];
@@ -404,7 +432,8 @@ let cur=null,sess=null;
 const vocabPool=k=>{const ids=[];skillsFor(k).filter(s=>s.pool).forEach(s=>ids.push(...s.pool(S(k,s.id).st)));return ids.filter(id=>IT[id])};
 function buildSession(k){
   const sks=skillsFor(k);const steps=[];
-  const cross=sks.find(s=>readyCross(k,s));
+  const ready=sks.filter(s=>readyCross(k,s));
+  const cross=ready.find(s=>S(k,s.id).pl===undefined)||(ready.length?pick(ready):null);
   const todo=sks.filter(s=>S(k,s.id).st<stg(k,s).length);
   const weak=(todo.length?todo:sks).slice().sort((a,b)=>S(k,a.id).st-S(k,b.id).st||S(k,b.id).h.length-S(k,a.id).h.length)[0];
   const main=cross||weak;
@@ -521,7 +550,7 @@ function runStep(){
     return;
   }
   if(st.type==='crossIntro'){
-    const s=SK.find(x=>x.id===st.skill);const ar='بندق عنده مغامرة! تلات أسئلة في '+s.name+'. يلا!';
+    const s=SK.find(x=>x.id===st.skill);const ar=S(cur,s.id).pl?'بندق عنده مغامرة! تلات أسئلة في '+s.name+'. يلا!':'بندق عايز يشوف إنت شاطر في '+s.name+' قد إيه. تلات أسئلة!';
     $('#pText').textContent='مغامرة بندق!';sess.sayNow=[['ar',ar]];
     stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="cGo">يلا! ◀</button></div>`;
     speak(sess.sayNow);$('#cGo').onclick=()=>{sess.i++;runStep()};
@@ -562,7 +591,8 @@ function finishSession(){
   const k=cur;let msg=pick(['برافو! خلصنا الجولة','شاطر أوي! بندق مبسوط منك']);let extra='';
   if(sess.cross){
     const s=SK.find(x=>x.id===sess.cross),x=S(k,s.id),L=stg(k,s),before=nextSkill(k);
-    if(sess.crossOk>=3){x.st++;x.h=[];x.pass=[];D.log.unshift({d:today(),k:k.id,t:(x.st>=L.length?'اتقن ':'طلع المرحلة '+(x.st+1)+' في ')+s.name});D.log=D.log.slice(0,60);msg='مرحلة جديدة! '+k.name+' طلع لفوق';burst();
+    x.pl=1;
+    if(sess.crossOk>=3){x.st++;x.h=[];x.pass=[];x.pl=0;D.log.unshift({d:today(),k:k.id,t:(x.st>=L.length?'اتقن ':'طلع المرحلة '+(x.st+1)+' في ')+s.name});D.log=D.log.slice(0,60);msg='مرحلة جديدة! '+k.name+' طلع لفوق';burst();
       const now=nextSkill(k);if(before&&now!==before){msg+='. ولقينا محطة جديدة: '+before.name+'!';D.log.unshift({d:today(),k:k.id,t:'اتفتحتله محطة جديدة: '+before.name})}}
     else{x.h=x.h.slice(-3);msg='حلو أوي! نتمرن شوية ونرجعلها'}
     save();
@@ -671,7 +701,7 @@ function renderPx(){
       const mastered=sks.filter(s=>status(k,s)===2).length;
       return `<div class="pc"><h3>${esc(k.name)}</h3><p class="mut">اتقن ${mastered} من ${sks.length} مهارات مفتوحة. التقييم ده ليكم بس، والطفل ما بيشوفوش.${nextSkill(k)?' المحطة الجاية: «'+esc(nextSkill(k).name)+'»، بتتفتح لما يطلع مرحلة في أي مهارة.':''}</p>${sks.map(s=>{const x=S(k,s.id),st=status(k,s),L=stg(k,s),pr=Math.min(1,(Math.min(x.st,L.length)+(x.st<L.length?Math.min(1,x.h.length/6)*.5:0))/L.length);const col=['#9aa7b2','#e0a800','#2e9b55'][st];
         const sub=x.st>=L.length?'خلّص كل المراحل'+(L.length<s.stages.length?' (فيه مراحل أصعب بتتفتح لما يكمّل 5 سنين)':''):`المرحلة ${x.st+1} من ${L.length}: ${L[x.st].d}`;
-        return `<div class="skill"><b>${esc(s.name)}</b><div class="bar"><i style="width:${Math.max(4,pr*100)}%;background:${col}"></i></div><span class="pill s${st}">${STN[st]}</span><div class="sub">${esc(sub)}</div></div>`}).join('')}</div>`}).join('');
+        return `<div class="skill"><b>${esc(s.name)}</b><div class="bar"><i style="width:${Math.max(4,pr*100)}%;background:${col}"></i></div><span class="pill s${st}">${STN[st]}</span><div class="sub">${esc(sub)}${x.st<L.length?` <button class="lnk" data-skip="${k.id}|${s.id}">هو عارف دي ⏭</button>`:''}</div></div>`}).join('')}${nextSkill(k)?`<p style="margin-top:10px"><button class="ab gr" style="min-height:44px;font-size:16px" data-openx="${k.id}">➕ افتح محطة «${esc(nextSkill(k).name)}» دلوقتي</button></p>`:''}</div>`}).join('');
   }
   if(pxTab==='off'){
     B.innerHTML=`<div class="pc"><p>أنشطة من غير شاشة. الأبحاث بتقول إن الطفل بيتعلّم أكتر بكتير لما يلعب ويتكلم مع حد كبير.</p></div>`+kids.map(k=>{const b=band(k).id;return `<div class="pc"><h3>${esc(k.name)} (${esc(band(k).name)})</h3><ol>${C.off.filter(o=>o.b.includes(b)).map(o=>`<li style="margin:6px 0">${esc(o.t)}</li>`).join('')}</ol></div>`}).join('');
@@ -696,6 +726,10 @@ function renderPx(){
 $('#pxBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.off){const t=today();const a=D.off[t]||(D.off[t]=[]);const i=a.indexOf(b.dataset.off);i<0?a.push(b.dataset.off):a.splice(i,1);save();renderPx()}
+  else if(b.dataset.skip){const[kid,sid]=b.dataset.skip.split('|');const k=D.kids.find(x=>x.id===kid),s=SK.find(x=>x.id===sid);if(!k||!s)return;
+    const x=S(k,sid);if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟ دوس تاني';return}
+    x.st=Math.min(stg(k,s).length,x.st+1);x.h=[];D.log.unshift({d:today(),k:k.id,t:'ماما أو بابا عدّوا مرحلة في '+s.name});save();toast('اتعدّت المرحلة');renderPx()}
+  else if(b.dataset.openx){const k=D.kids.find(x=>x.id===b.dataset.openx);if(!k)return;const n=nextSkill(k);P(k).extra=(P(k).extra||0)+1;save();toast('اتفتحت محطة '+(n?n.name:''));renderPx()}
   else if(b.dataset.shift){D.set.offShift=(D.set.offShift||0)+1;save();renderPx()}
   else if(b.dataset.bonus){const k=D.kids.find(x=>x.id===b.dataset.bonus);dayRec(k).bonus=(dayRec(k).bonus||0)+5;save();toast('اتزوّد 5 دقايق لـ'+k.name);renderPx()}
   else if(b.dataset.edit)openSetup(D.kids[+b.dataset.edit]);
