@@ -282,7 +282,7 @@ function speak(parts,done){
 
 /* ========== المهارات والمراحل ========== */
 const ofCat=c=>C.items.filter(i=>i.cat===c);
-const COMMON={animals:['cat','dog','cow','duck','chicken','sheep'],food:['apple','banana','orange','bread','egg','milk'],home:['cup','spoon','chair','bed','ball','shoe'],vehicles:['car','bus','airplane','bicycle'],body:['hand','eye','nose','ear','foot','mouth']};
+const COMMON={animals:['cat','dog','cow','duck','chicken','sheep'],food:['apple','banana','orange','bread','egg','milk'],home:['cup','bed','shoe','door','clock','spoon','chair','ball'],vehicles:['car','bus','airplane','train','bicycle'],body:['hand','eye','nose','ear','foot','mouth']};
 const has=ids=>ids.filter(id=>IT[id]);
 const al=it=>it.al||('ال'+it.ar);
 const vocab=(cat,label)=>({id:cat,name:label,stages:[
@@ -301,7 +301,8 @@ const SK=[
   vocab('vehicles','المواصلات'),vocab('body','جسم الإنسان'),
   {id:'letters',name:'الحروف الإنجليزي',kg:true,stages:[{d:'A B C D',gen:()=>qLetter('ABCD')},{d:'+ E F G H',gen:()=>qLetter('ABCDEFGH')},{d:'حروف أكتر',gen:()=>qLetter('ABCDEFGHLMORST')}]}
 ];
-const skillsFor=k=>{const b=band(k).id;if(b==='book')return[];return SK.filter(s=>!(s.kg&&b==='b3'))};
+const VOC=['animals','food','home','vehicles','body'];
+const skillsFor=k=>{const b=band(k).id;if(b==='book')return[];return SK.filter(s=>!(s.kg&&b==='b3')&&!(VOC.includes(s.id)&&ofCat(s.id).length<4))};
 const P=k=>{const p=D.prog[k.id]||(D.prog[k.id]={sk:{},it:{},day:{}});p.sk=p.sk||{};p.it=p.it||{};p.day=p.day||{};return p};
 const S=(k,id)=>{const p=P(k);return p.sk[id]||(p.sk[id]={st:0,h:[],pass:[]})};
 const status=(k,s)=>{const x=S(k,s.id);if(x.st>=s.stages.length)return 2;if(x.st===0&&x.h.length<5)return 0;return 1};
