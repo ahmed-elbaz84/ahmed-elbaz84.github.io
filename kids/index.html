@@ -88,7 +88,7 @@ h1,h2,h3{margin:0 0 .4em;line-height:1.2}
 .cardw span{color:var(--sky);margin-inline-start:12px}
 .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .ab{border-radius:99px;padding:14px 22px;font-size:20px;font-weight:800;background:var(--sky);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15);min-height:60px;display:flex;align-items:center;gap:8px}
-.ab.y{background:var(--sun);color:#3a2a00}.ab.g{background:var(--grass)}.ab.gr{background:#cfd8e0;color:var(--ink)}
+.ab.big{font-size:34px;padding:10px 46px}.ab.y{background:var(--sun);color:#3a2a00}.ab.g{background:var(--grass)}.ab.gr{background:#cfd8e0;color:var(--ink)}
 .ab:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .ab svg{width:24px;height:24px}
 .shape{width:70%;height:70%}
@@ -143,8 +143,8 @@ table{border-collapse:collapse;width:100%}
 td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;font-size:15px}
 .note{background:var(--sun2);border-radius:12px;padding:10px 12px;font-size:15px}
 .credits li{font-size:13px;margin:4px 0;overflow-wrap:anywhere}
-@media(max-width:600px){#home,#play{padding-bottom:max(80px,env(safe-area-inset-bottom))}.homebtns{grid-template-columns:minmax(0,1fr)}.hb{min-height:80px}.choices.many{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.map{min-height:130px}}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:90;font-weight:700;display:none}
+@media(max-width:600px){#home,#play{padding-bottom:max(80px,env(safe-area-inset-bottom))}.homebtns{grid-template-columns:minmax(0,1fr)}.hb{min-height:80px}.choices:not(.many){grid-template-columns:minmax(0,1fr)}.choices.many{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.map{min-height:130px}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:90;font-weight:700;display:none}
 </style>
 </head>
 <body>
@@ -168,12 +168,13 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;font-
     <button class="hb play" id="bPlay"><img id="playImg" alt="">يلا نلعب</button>
     <button class="hb look" id="bLook"><img id="lookImg" alt="">نتفرج ونتعلم</button>
   </div>
+  <button class="ab gr" id="bBro" style="margin:8px auto 0;min-height:48px;font-size:17px">👦👶 ألعب مع أخويا</button>
 </section>
 
 <!-- اللعب -->
 <section class="scr" id="play">
   <div class="pbar">
-    <button class="ab gr" id="pBack" aria-label="رجوع" style="min-height:50px;padding:8px 16px">رجوع</button>
+    <button class="ab gr" id="pBack" aria-label="رجوع" style="min-height:44px;padding:6px 14px;font-size:22px">✕</button>
     <div class="dots" id="pDots"></div>
     <svg class="tree" id="pTree" viewBox="0 0 100 100" style="width:60px;height:60px;margin:0" aria-label="شجرة الوقت"></svg>
   </div>
@@ -285,29 +286,41 @@ const ofCat=c=>C.items.filter(i=>i.cat===c);
 const COMMON={animals:['cat','dog','cow','duck','chicken','sheep'],food:['apple','banana','orange','bread','egg','milk'],home:['cup','bed','shoe','door','clock','spoon','chair','ball'],vehicles:['car','bus','airplane','train','bicycle'],body:['hand','eye','nose','ear','foot','mouth']};
 const has=ids=>ids.filter(id=>IT[id]);
 const al=it=>it.al||('ال'+it.ar);
-const vocab=(cat,label)=>({id:cat,name:label,stages:[
-  {d:'بالعربي، اختيارين',gen:()=>qFind(has(COMMON[cat]||[]),2,'ar')},
-  {d:'بالعربي، 3 اختيارات',gen:()=>qFind(ofCat(cat).map(i=>i.id),3,'ar')},
-  {d:'بالإنجليزي، 3 اختيارات',gen:()=>qFind(has(COMMON[cat]||[]).length>=3?has(COMMON[cat]):ofCat(cat).map(i=>i.id),3,'en')},
-  {d:'بالإنجليزي، 4 اختيارات',gen:()=>qFind(ofCat(cat).map(i=>i.id),4,'en')}]});
+// ترتيب الكلمات: الأشهر الأول. المرحلة الأولى 4 صور بس، وبعدين 6، وبعدين كله.
+const ordered=cat=>{const c=has(COMMON[cat]||[]);return[...c,...ofCat(cat).map(i=>i.id).filter(id=>!c.includes(id))]};
+const vocab=(cat,label)=>{const o=ordered(cat),few=o.length<6;return{id:cat,name:label,pool:st=>few?o.slice(0,4):o.slice(0,[4,6,6,99][Math.min(st,3)]),stages:few?[
+  {d:'بالعربي، اختيارين من 4 صور',gen:()=>qFind(o.slice(0,4),2,'ar')},
+  {d:'بالإنجليزي، 3 اختيارات',gen:()=>qFind(o.slice(0,4),3,'en')}]:[
+  {d:'بالعربي، اختيارين من 4 صور',gen:()=>qFind(o.slice(0,4),2,'ar')},
+  {d:'بالعربي، 3 اختيارات من 6 صور',gen:()=>qFind(o.slice(0,6),3,'ar')},
+  {d:'بالإنجليزي، نفس الـ6 صور',gen:()=>qFind(o.slice(0,6),3,'en')},
+  {d:'كل الصور، بالعربي والإنجليزي',gen:()=>qFind(o,3,pick(['ar','en']))}]}};
 const COLORS={red:['الأحمر','حمرا','Red'],yellow:['الأصفر','صفرا','Yellow'],blue:['الأزرق','زرقا','Blue'],green:['الأخضر','خضرا','Green'],orange:['البرتقاني','برتقاني','Orange'],purple:['البنفسجي','بنفسجي','Purple'],white:['الأبيض','بيضا','White']};
 const SHAPES={circle:['الدايرة','Circle','<circle cx="50" cy="50" r="40" fill="#e05252"/>'],square:['المربع','Square','<rect x="12" y="12" width="76" height="76" rx="4" fill="#2f7fd8"/>'],triangle:['المثلث','Triangle','<polygon points="50,8 92,88 8,88" fill="#2e9b55"/>'],star:['النجمة','Star','<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38" fill="#ffb000"/>'],rect:['المستطيل','Rectangle','<rect x="6" y="26" width="88" height="48" rx="4" fill="#8e5bd6"/>'],heart:['القلب','Heart','<path d="M50 88 C20 66 6 50 6 32 A20 20 0 0 1 50 22 A20 20 0 0 1 94 32 C94 50 80 66 50 88Z" fill="#e0559a"/>']};
 const SK=[
   vocab('animals','الحيوانات'),vocab('food','الأكل والفاكهة'),vocab('home','حاجات البيت'),
-  {id:'colors',name:'الألوان',stages:[{d:'أحمر وأصفر، اختيارين',gen:()=>qColor(['red','yellow'],2,'ar')},{d:'4 ألوان، 3 اختيارات',gen:()=>qColor(['red','yellow','blue','green'],3,'ar')},{d:'بالإنجليزي، 3 اختيارات',gen:()=>qColor(['red','yellow','blue','green','orange'],3,'en')},{d:'كل الألوان بالإنجليزي، 4 اختيارات',gen:()=>qColor(Object.keys(COLORS),4,'en')}]},
-  {id:'count',name:'العدّ',stages:[{d:'من 1 لـ3',gen:()=>qCount(1,3,2,'ar')},{d:'من 1 لـ5',gen:()=>qCount(1,5,3,'ar')},{d:'فين الأكتر؟',gen:()=>qMore()},{d:'من 1 لـ10 بالإنجليزي',gen:()=>qCount(3,10,3,'en')}]},
-  {id:'shapes',name:'الأشكال',stages:[{d:'دايرة ومربع',gen:()=>qShape(['circle','square'],2,'ar')},{d:'+ مثلث ونجمة',gen:()=>qShape(['circle','square','triangle','star'],3,'ar')},{d:'بالإنجليزي',gen:()=>qShape(['circle','square','triangle','star'],3,'en')},{d:'+ مستطيل وقلب',gen:()=>qShape(Object.keys(SHAPES),4,'en')}]},
-  {id:'think',name:'التفكير',stages:[{d:'المختلف من 3',gen:()=>qOdd(3)},{d:'كمّل النمط (أ ب أ ب)',gen:()=>qPattern(2)},{d:'المختلف من 4',gen:()=>qOdd(4)},{d:'نمط أصعب (أ ب ج)',gen:()=>qPattern(3)}]},
+  {id:'colors',name:'الألوان',stages:[{d:'أحمر وأصفر، اختيارين',gen:()=>qColor(['red','yellow'],2,'ar')},{d:'4 ألوان، 3 اختيارات',gen:()=>qColor(['red','yellow','blue','green'],3,'ar')},{d:'الـ4 ألوان بالإنجليزي',gen:()=>qColor(['red','yellow','blue','green'],3,'en')},{d:'ألوان أكتر: برتقاني وبنفسجي وأبيض',a5:1,gen:()=>qColor(Object.keys(COLORS),4,pick(['ar','en']))}]},
+  {id:'count',name:'العدّ',stages:[{d:'من 1 لـ3',gen:()=>qCount(1,3,2,'ar')},{d:'من 1 لـ5',gen:()=>qCount(1,5,3,'ar')},{d:'فين الأكتر؟',gen:()=>qMore()},{d:'من 1 لـ5 بالإنجليزي',gen:()=>qCount(1,5,3,'en')},{d:'من 1 لـ10 بالإنجليزي',a5:1,gen:()=>qCount(3,10,3,'en')}]},
+  {id:'shapes',name:'الأشكال',stages:[{d:'دايرة ومربع',gen:()=>qShape(['circle','square'],2,'ar')},{d:'+ مثلث',gen:()=>qShape(['circle','square','triangle'],3,'ar')},{d:'بالإنجليزي + نجمة',gen:()=>qShape(['circle','square','triangle','star'],3,'en')},{d:'+ مستطيل وقلب',a5:1,gen:()=>qShape(Object.keys(SHAPES),4,pick(['ar','en']))}]},
+  {id:'think',name:'التفكير',stages:[{d:'المختلف من 3',gen:()=>qOdd(3)},{d:'كمّل النمط (أ ب أ ب)',gen:()=>qPattern(2)},{d:'المختلف من 4',a5:1,gen:()=>qOdd(4)},{d:'نمط أصعب (أ ب ج)',a5:1,gen:()=>qPattern(3)}]},
   vocab('vehicles','المواصلات'),vocab('body','جسم الإنسان'),
-  {id:'letters',name:'الحروف الإنجليزي',kg:true,stages:[{d:'A B C D',gen:()=>qLetter('ABCD')},{d:'+ E F G H',gen:()=>qLetter('ABCDEFGH')},{d:'حروف أكتر',gen:()=>qLetter('ABCDEFGHLMORST')}]}
+  {id:'harf',name:'الحروف العربي',kg:true,stages:[{d:'ب و ت',gen:()=>qHarf('بت')},{d:'+ ج و ق',gen:()=>qHarf('بتجق')},{d:'+ ف و س و ك',gen:()=>qHarf('بتجقفسك')},{d:'حروف أكتر',a5:1,gen:()=>qHarf('ابتجحخسعفقكمط')}]},
+  {id:'letters',name:'الحروف الإنجليزي',kg:true,stages:[{d:'A و B',gen:()=>qLetter('AB')},{d:'+ C و D',gen:()=>qLetter('ABCD')},{d:'+ E و G و H',gen:()=>qLetter('ABCDEGH')},{d:'حروف أكتر',a5:1,gen:()=>qLetter('ABCDEGHLOST')}]}
 ];
 const VOC=['animals','food','home','vehicles','body'];
-const skillsFor=k=>{const b=band(k).id;if(b==='book')return[];return SK.filter(s=>!(s.kg&&b==='b3')&&!(VOC.includes(s.id)&&ofCat(s.id).length<4))};
+// المهارات بتتفتح واحدة واحدة: 3 في الأول، وكل ما مهارة تطلع مرحلة تتفتح محطة جديدة.
+const OPEN_ORDER=['animals','colors','count','food','shapes','home','harf','think','letters','vehicles','body'];
+const ageSkills=k=>{const b=band(k).id;if(b==='book')return[];return OPEN_ORDER.map(id=>SK.find(s=>s.id===id)).filter(s=>s&&!(s.kg&&b==='b3')&&!(VOC.includes(s.id)&&ofCat(s.id).length<4))};
+const openCount=k=>3+ageSkills(k).filter(s=>S(k,s.id).st>=1).length;
+const skillsFor=k=>ageSkills(k).slice(0,openCount(k));
+const nextSkill=k=>ageSkills(k)[openCount(k)]||null;
+const stg=(k,s)=>s.stages.filter(t=>!t.a5||kidMonths(k)>=60);
 const P=k=>{const p=D.prog[k.id]||(D.prog[k.id]={sk:{},it:{},day:{}});p.sk=p.sk||{};p.it=p.it||{};p.day=p.day||{};return p};
 const S=(k,id)=>{const p=P(k);return p.sk[id]||(p.sk[id]={st:0,h:[],pass:[]})};
-const status=(k,s)=>{const x=S(k,s.id);if(x.st>=s.stages.length)return 2;if(x.st===0&&x.h.length<5)return 0;return 1};
+const status=(k,s)=>{const x=S(k,s.id);if(x.st>=stg(k,s).length)return 2;if(x.st===0&&x.h.length<5)return 0;return 1};
 const STN=['لسه بنتعرف','بيتعلم','اتقنها'];
-const readyCross=(k,s)=>{const x=S(k,s.id);if(x.st>=s.stages.length||x.h.length<8)return false;if(x.pass.includes(today()))return false;return x.h.slice(-8).filter(Boolean).length>=6};
+// لو جاوب صح لوحده من أول مرة 5 من آخر 6، تيجي «مغامرة بندق» على طول (من غير ما نستنى أيام).
+const readyCross=(k,s)=>{const x=S(k,s.id);if(x.st>=stg(k,s).length||x.h.length<6)return false;return x.h.slice(-6).filter(Boolean).length>=5};
 
 /* ========== أنواع الأسئلة ========== */
 function itemPick(ids){
@@ -368,32 +381,41 @@ function qPattern(k){
   const ar='إيه اللي بعده؟';
   return{kind:'pick',show:seq.map(i=>`<div class="p"><img src="${img(i.id)}" alt=""></div>`).join('')+'<div class="q">؟</div>',text:ar,say:[['ar',ar]],choices:shuffle([ans,...wrong]).map(i=>({id:i.id,ok:i===ans,html:`<img src="${img(i.id)}" alt="">`})),answer:()=>[['ar',ans.ar],['en',ans.en]]};
 }
+const norm=c=>({'أ':'ا','إ':'ا','آ':'ا'}[c]||c);
+function qHarf(letters){
+  const ok=C.items.filter(i=>letters.includes(norm(i.ar[0]))&&i.cat!=='colors');
+  const t=pick(ok);const L=norm(t.ar[0]);
+  const others=shuffle(C.items.filter(i=>norm(i.ar[0])!==L&&i.cat!=='colors'&&i.cat!=='body')).slice(0,2);
+  const ar='مين بيبدأ بحرف '+L+'؟';
+  return{kind:'pick',show:`<div class="letter">${L}</div>`,text:ar,say:[['ar',ar]],choices:shuffle([t,...others]).map(i=>({id:i.id,ok:i===t,html:`<img src="${img(i.id)}" alt="">`})),answer:()=>[['ar',L+'، '+t.ar]]};
+}
 function qLetter(letters){
   const ok=C.items.filter(i=>letters.includes(i.en[0])&&!i.cat.startsWith('col'));
   const t=pick(ok);const L=t.en[0];
   const others=shuffle(C.items.filter(i=>i.en[0]!==L&&i.cat!=='colors'&&i.cat!=='body')).slice(0,2);
-  const en=`Which one starts with ${L}?`;
-  return{kind:'pick',show:`<div class="letter">${L}${L.toLowerCase()}</div>`,text:en,say:[['en',`${L}. Which one starts with ${L}?`]],choices:shuffle([t,...others]).map(i=>({id:i.id,ok:i===t,html:`<img src="${img(i.id)}" alt="">`})),answer:()=>[['en',`${L} for ${t.en}`]]};
+  const en=`${L}. Which one starts with ${L}?`;
+  return{kind:'pick',show:`<div class="letter">${L}${L.toLowerCase()}</div>`,text:en,say:[['en',en]],choices:shuffle([t,...others]).map(i=>({id:i.id,ok:i===t,html:`<img src="${img(i.id)}" alt="">`})),answer:()=>[['en',`${L} for ${t.en}`]]};
 }
 const MOVES=[['rabbit','نط زي الأرنب!','Jump like a rabbit!'],['duck','امشي زي البطة!','Walk like a duck!'],['lion','زئير زي الأسد!','Roar like a lion!'],['elephant','اعمل خرطوم زي الفيل!','Be an elephant!'],['nose','المس مناخيرك','Touch your nose'],['ear','المس ودانك','Touch your ears'],['hand','صقّف بإيديك 3 مرات','Clap three times'],['foot','اخبط برجلك على الأرض','Stamp your feet'],['bird','رفرف بإيديك زي العصفورة','Fly like a bird!'],['horse','اجري في مكانك زي الحصان','Run like a horse!']];
 const FIND=['cup','spoon','shoe','ball','pillow','book','plate','chair','toothbrush','door','clock','bed','apple','banana','bread','egg'];
 
 /* ========== الجلسة ========== */
 let cur=null,sess=null;
+const vocabPool=k=>{const ids=[];skillsFor(k).filter(s=>s.pool).forEach(s=>ids.push(...s.pool(S(k,s.id).st)));return ids.filter(id=>IT[id])};
 function buildSession(k){
   const sks=skillsFor(k);const steps=[];
   const cross=sks.find(s=>readyCross(k,s));
-  const pool=shuffle(sks.filter(s=>S(k,s.id).st<s.stages.length));
-  const active=pool.length?pool:shuffle(sks);
-  const weakFirst=active.slice().sort((a,b)=>S(k,a.id).st-S(k,b.id).st);
-  // بطاقة تعلم
-  const learnCat=pick(['animals','food','home','vehicles','body']);
-  steps.push({type:'learn',item:itemPick(ofCat(learnCat).map(i=>i.id))});
-  const qs=[];for(let i=0;i<4;i++){const s=i<2?weakFirst[i%weakFirst.length]:pick(active);qs.push({type:'q',skill:s.id})}
-  steps.push(...qs);
-  steps.splice(3,0,Math.random()<.5?{type:'home',item:pick(FIND.filter(f=>IT[f]))}:{type:'move',m:pick(MOVES.filter(m=>IT[m[0]]))});
-  if(cross){steps.push({type:'crossIntro',skill:cross.id});for(let i=0;i<5;i++)steps.push({type:'q',skill:cross.id,cross:true})}
-  else steps.push({type:'q',skill:pick(active).id});
+  const todo=sks.filter(s=>S(k,s.id).st<stg(k,s).length);
+  const weak=(todo.length?todo:sks).slice().sort((a,b)=>S(k,a.id).st-S(k,b.id).st||S(k,b.id).h.length-S(k,a.id).h.length)[0];
+  const main=cross||weak;
+  // بطاقة تعلم من نفس المهارة لو فيها صور
+  const lp=main.pool?main.pool(S(k,main.id).st):vocabPool(k);
+  if(lp.length)steps.push({type:'learn',item:itemPick(lp.filter(id=>IT[id]))});
+  if(cross){steps.push({type:'crossIntro',skill:cross.id});for(let i=0;i<3;i++)steps.push({type:'q',skill:cross.id,cross:true})}
+  else{const known=shuffle(sks.filter(s=>s!==weak));const qs=[{type:'q',skill:weak.id},{type:'q',skill:(known[0]||weak).id},{type:'q',skill:(known[1]||weak).id}];steps.push(...shuffle(qs))}
+  const vp=vocabPool(k),r=Math.random();
+  const moves=MOVES.filter(m=>IT[m[0]]),finds=FIND.filter(f=>IT[f]&&vp.includes(f));
+  steps.push(r<.4&&vp.length?{type:'tell',item:pick(vp)}:r<.7&&finds.length?{type:'home',item:pick(finds)}:{type:'move',m:pick(moves)});
   return{steps,i:0,cross:cross?cross.id:null,crossOk:0};
 }
 
@@ -434,25 +456,27 @@ function enterKid(k){
 function openHome(greet){
   const k=cur;show('home');
   $('#hMini').innerHTML=avHtml(k);$('#hMini').style.background=KCOL[D.kids.indexOf(k)%4];$('#hName').textContent=k.name;
-  $('#dogImg').src=img('dog');$('#playImg').src=img('ball');$('#lookImg').src=img('book');
+  $('#dogImg').src=img('dog');$('#playImg').src=img('car');$('#lookImg').src=img('elephant');
   drawTrees();drawMap();
   const t=greet?pick(['أهلاً يا '+k.name+'! يلا نلعب؟','يا هلا يا '+k.name+'! جاهز؟',''+k.name+' وصل! بندق مستنيك']):'نكمل؟';
   $('#hSay').textContent=t;speak([['ar',t]]);
 }
+const ICON={animals:{im:'cat'},food:{im:'apple'},home:{im:'cup'},vehicles:{im:'car'},body:{im:'hand'},colors:{t:'🎨'},count:{t:'123'},shapes:{t:'🔺'},think:{t:'🧩'},harf:{t:'أ ب'},letters:{t:'AB'}};
 function drawMap(){
-  const s=$('#hMap'),W=s.clientWidth||600,H=s.clientHeight||200,k=cur,sks=skillsFor(k);
-  const n=Math.min(6,sks.length)||1;const prog=sks.length?sks.reduce((a,x)=>a+Math.min(S(k,x.id).st,x.stages.length)/x.stages.length,0)/sks.length:0;
-  const pts=[];for(let i=0;i<n;i++){const x=W-40-(W-(W<500?80:130))*i/(n-1||1);const y=H*.55+Math.sin(i*1.4)*H*.2;pts.push([x,y])}
+  const s=$('#hMap'),W=s.clientWidth||600,H=s.clientHeight||200,k=cur,sks=skillsFor(k),nx=nextSkill(k);
+  const st=nx?[...sks,null]:sks.slice();const n=st.length||1;const r=Math.min(30,H*.17,W/(n*2.6));
+  const pts=[];for(let i=0;i<n;i++){const x=W-r-14-(W-2*r-28)*i/(n-1||1);const y=H*.52+Math.sin(i*1.4)*H*.2;pts.push([x,y])}
   let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${(a+c)/2} ${b} ${(a+c)/2} ${e} ${c} ${e}`}
-  const at=Math.min(n-1,Math.floor(prog*n));
-  s.innerHTML=`<path d="${d}" fill="none" stroke="#f3e3c2" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 9"/>`+
-   (W<500?'':`<g transform="translate(${Math.max(8,pts[n-1][0]-90)},${H*.2})"><rect width="58" height="${H*.55}" fill="#fff" rx="3"/><rect y="-10" width="58" height="12" fill="#e05252"/><rect x="20" y="${H*.25}" width="18" height="${H*.3}" fill="#2f7fd8"/></g>`)+
-   pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="${i<=at?'#ffc93c':'#fff'}" stroke="#1f5fa8" stroke-width="3"/>`).join('')+
-   `<circle cx="${pts[at][0]}" cy="${pts[at][1]-24}" r="9" fill="#e05252"/>`;
+  s.innerHTML=`<defs>${pts.map((p,i)=>`<clipPath id="mc${i}"><circle cx="${p[0]}" cy="${p[1]}" r="${r-3}"/></clipPath>`).join('')}</defs><path d="${d}" fill="none" stroke="#f3e3c2" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 9"/>`+
+   st.map((sk,i)=>{const[x,y]=pts[i];if(!sk)return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#c9d3dc" stroke-width="3" stroke-dasharray="5 4"/><text x="${x}" y="${y+r*.35}" font-size="${r}" text-anchor="middle">🎁</text>`;
+     const m=status(k,sk)===2,ic=ICON[sk.id]||{t:'⭐'};
+     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${m?'#ffb000':'#1f5fa8'}" stroke-width="${m?6:3}"/>`+(ic.im&&IT[ic.im]?`<image href="${img(ic.im)}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc${i})"/>`:`<text x="${x}" y="${y+r*.3}" font-size="${r*.8}" font-weight="800" fill="#1f5fa8" text-anchor="middle">${ic.t}</text>`)+(m?`<text x="${x+r*.7}" y="${y-r*.55}" font-size="${r*.6}" text-anchor="middle">⭐</text>`:'')}).join('');
 }
 $('#bPlay').addEventListener('click',()=>{sess=buildSession(cur);show('play');runStep()});
+// أخوه الصغير معاه: أسئلة سهلة، ومش بتتحسب في التقييم
+$('#bBro').addEventListener('click',()=>{const b=buildSession(cur);sess={steps:b.steps.filter(x=>!x.cross&&x.type!=='crossIntro'),i:0,easy:true};show('play');runStep()});
 $('#bLook').addEventListener('click',()=>{const ids=shuffle(C.items.filter(i=>i.cat!=='colors').map(i=>i.id)).slice(0,6);sess={steps:ids.map(id=>({type:'learn',item:id})),i:0,look:true};show('play');runStep()});
-$('#pBack').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}openHome(false)});
+let backAt=0;$('#pBack').addEventListener('click',()=>{if(Date.now()-backAt>2500){backAt=Date.now();toast('دوس تاني علشان ترجع');return}try{speechSynthesis.cancel()}catch(e){}openHome(false)});
 $('#pSay').addEventListener('click',()=>{if(sess&&sess.sayNow)speak(sess.sayNow)});
 
 function dots(){const n=sess.steps.length;$('#pDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<sess.i?'d':''}"></i>`).join('')}
@@ -467,37 +491,45 @@ function runStep(){
   if(st.type==='learn'){
     const it=IT[st.item];const ar='دي '+it.ar,en=it.en;
     $('#pText').textContent=it.ar+' • '+it.en;sess.sayNow=[['ar',ar],['en',en]];
-    stage.innerHTML=`<div class="card1"><img src="${img(it.id)}" alt="${esc(it.ar)}"></div><div class="acts"><button class="ab y" id="lHome">دوّر عليها في البيت</button><button class="ab g" id="lNext">اللي بعده</button></div>`;
+    stage.innerHTML=`<div class="card1"><img src="${img(it.id)}" alt="${esc(it.ar)}"></div><div class="acts"><button class="ab g big" id="lNext" aria-label="اللي بعده">◀</button></div>`;
     speak(sess.sayNow);
     $('#lNext').onclick=()=>{sess.i++;runStep()};
-    $('#lHome').onclick=()=>{sess.steps.splice(sess.i+1,0,{type:'home',item:it.id});sess.i++;runStep()};
     return;
   }
   if(st.type==='home'){
     const it=IT[st.item];const ar='روح دوّر في البيت على '+it.ar+'، وهاتها!';
     $('#pText').textContent='دوّر في البيت على: '+it.ar;sess.sayNow=[['ar',ar],['en','Find a '+it.en.toLowerCase()]];
-    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img(it.id)}" alt=""></div><div class="acts"><button class="ab g" id="hFound">لقيتها!</button><button class="ab gr" id="hSkip">مش موجودة</button></div>`;
+    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img(it.id)}" alt=""></div><div class="acts"><button class="ab g" id="hFound">✔ لقيتها!</button><button class="ab gr" id="hSkip">✖ مش موجودة</button></div>`;
     speak(sess.sayNow);
     $('#hFound').onclick=()=>{dayRec(cur).f++;save();burst();speak([['ar',pick(PRAISE_AR)+' لقيت '+al(it)]],()=>{});setTimeout(()=>{sess.i++;runStep()},1400)};
     $('#hSkip').onclick=()=>{sess.i++;runStep()};
     return;
   }
+  if(st.type==='tell'){
+    const it=IT[st.item];const ar='قول لبابا أو ماما: دي إيه؟';
+    $('#pText').textContent=ar;sess.sayNow=[['ar',ar]];
+    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img(it.id)}" alt=""></div><p class="mut" style="text-align:center;margin:4px">لماما وبابا: قالها بالعربي أو بالإنجليزي؟</p><div class="acts"><button class="ab g" id="tYes">✔ قالها</button><button class="ab gr" id="tNo">لسه</button></div>`;
+    speak(sess.sayNow);
+    $('#tYes').onclick=()=>{dayRec(cur).f++;save();burst();speak([['ar',pick(PRAISE_AR)]]);setTimeout(()=>{sess.i++;runStep()},1100)};
+    $('#tNo').onclick=()=>{speak([['ar','دي '+it.ar],['en',it.en],['ar','قولها معايا']]);$('#tNo').outerHTML='<button class="ab y" id="tOk">◀</button>';$('#tOk').onclick=()=>{sess.i++;runStep()}};
+    return;
+  }
   if(st.type==='move'){
     const[id,ar,en]=st.m;$('#pText').textContent=ar;sess.sayNow=[['ar',ar],['en',en]];
-    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img(id)}" alt=""></div><div class="acts"><button class="ab g" id="mDone">عملتها!</button></div>`;
+    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img(id)}" alt=""></div><div class="acts"><button class="ab g" id="mDone">✔ عملتها!</button></div>`;
     speak(sess.sayNow);$('#mDone').onclick=()=>{burst();speak([['ar',pick(PRAISE_AR)]]);setTimeout(()=>{sess.i++;runStep()},1000)};
     return;
   }
   if(st.type==='crossIntro'){
-    const s=SK.find(x=>x.id===st.skill);const ar='بندق عنده مغامرة! خمس أسئلة في '+s.name+'. يلا!';
+    const s=SK.find(x=>x.id===st.skill);const ar='بندق عنده مغامرة! تلات أسئلة في '+s.name+'. يلا!';
     $('#pText').textContent='مغامرة بندق!';sess.sayNow=[['ar',ar]];
-    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="cGo">يلا!</button></div>`;
+    stage.innerHTML=`<div class="card1" style="max-height:50vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="cGo">يلا! ◀</button></div>`;
     speak(sess.sayNow);$('#cGo').onclick=()=>{sess.i++;runStep()};
     return;
   }
   // سؤال
-  const s=SK.find(x=>x.id===st.skill);const x=S(cur,s.id);const si=Math.min(x.st,s.stages.length-1);
-  let q;try{q=s.stages[si].gen()}catch(e){q=null}
+  const s=SK.find(x=>x.id===st.skill);const x=S(cur,s.id);const L=stg(cur,s);const si=Math.min(x.st,L.length-1);
+  let q;try{q=(sess.easy?L[0]:L[si]).gen()}catch(e){q=null}
   if(!q||!q.choices||q.choices.length<2){sess.i++;runStep();return}
   sess.q=q;sess.tries=0;
   $('#pText').textContent=q.text;sess.sayNow=q.say;
@@ -516,10 +548,11 @@ function answer(btn,c,st,s){
     return;
   }
   sess.tries++;btn.classList.add('no');setTimeout(()=>btn.classList.remove('no'),450);
-  if(sess.tries===1){record(s,st,false,q);speak([['ar',pick(['حاول تاني','قرّبت! حاول تاني','لا خالص، كمان مرة'])]]);if(q.choices.length>2)btn.style.opacity=.35;return}
+  if(sess.tries===1){record(s,st,false,q);speak([['ar',pick(['قرّبت! يلا تاني','حاول تاني يا بطل'])]]);if(q.choices.length>2)btn.style.opacity=.35;return}
   const right=[...document.querySelectorAll('.ch')].find((b,i)=>q.choices[i].ok);right.classList.add('hint');speak([['ar','بص! هنا'],...q.answer()]);
 }
 function record(s,st,ok,q){
+  if(sess.easy)return;
   const k=cur,x=S(k,s.id),r=dayRec(k);r.a++;if(ok)r.c++;
   if(st.cross){if(ok)sess.crossOk++}else{x.h.push(ok?1:0);if(x.h.length>20)x.h=x.h.slice(-20)}
   if(q.item){const it=P(k).it;const o=it[q.item]||{b:1,d:today()};if(ok){o.b=Math.min(3,o.b+1);o.d=addDays(today(),[0,1,3,7][o.b])}else{o.b=1;o.d=today()}it[q.item]=o}
@@ -528,23 +561,26 @@ function record(s,st,ok,q){
 function finishSession(){
   const k=cur;let msg=pick(['برافو! خلصنا الجولة','شاطر أوي! بندق مبسوط منك']);let extra='';
   if(sess.cross){
-    const s=SK.find(x=>x.id===sess.cross),x=S(k,s.id);
-    if(sess.crossOk>=4){if(!x.pass.includes(today()))x.pass.push(today());
-      if(new Set(x.pass).size>=2){x.st++;x.h=[];x.pass=[];D.log.unshift({d:today(),k:k.id,t:(x.st>=s.stages.length?'اتقن ':'طلع المرحلة '+(x.st+1)+' في ')+s.name});D.log=D.log.slice(0,60);msg='مرحلة جديدة! '+k.name+' طلع لفوق';burst()}
-      else msg='هايل! المغامرة نجحت. بكرة نعملها تاني'}
-    else{x.h=x.h.slice(-4);msg='حلو أوي! نتمرن شوية ونرجعلها'}
+    const s=SK.find(x=>x.id===sess.cross),x=S(k,s.id),L=stg(k,s),before=nextSkill(k);
+    if(sess.crossOk>=3){x.st++;x.h=[];x.pass=[];D.log.unshift({d:today(),k:k.id,t:(x.st>=L.length?'اتقن ':'طلع المرحلة '+(x.st+1)+' في ')+s.name});D.log=D.log.slice(0,60);msg='مرحلة جديدة! '+k.name+' طلع لفوق';burst();
+      const now=nextSkill(k);if(before&&now!==before){msg+='. ولقينا محطة جديدة: '+before.name+'!';D.log.unshift({d:today(),k:k.id,t:'اتفتحتله محطة جديدة: '+before.name})}}
+    else{x.h=x.h.slice(-3);msg='حلو أوي! نتمرن شوية ونرجعلها'}
     save();
   }
   if(sess.look)msg='شوفنا صور حلوة!';
   $('#pText').textContent=msg;sess.sayNow=[['ar',msg]];
-  $('#pStage').innerHTML=`<div class="card1" style="max-height:48vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="fHome">رجوع للخريطة</button></div>`;
+  $('#pStage').innerHTML=`<div class="card1" style="max-height:48vh"><img src="${img('dog')}" alt=""></div><div class="acts"><button class="ab g" id="fHome">🏠 الخريطة</button></div>`;
   speak([['ar',msg]]);$('#fHome').onclick=()=>openHome(false);
 }
 
 /* ========== كتاب الصور ========== */
 let bk=null;
 function openBook(){
-  show('book');const ids=shuffle(C.items.filter(i=>['animals','food','home','vehicles','body'].includes(i.cat)).map(i=>i.id));
+  show('book');const k=cur;if(!k.since){k.since=today();save()}
+  const first=['cat','dog','apple','banana','cup','shoe','car','bed','duck','cow'].filter(id=>IT[id]);
+  const rest=C.items.filter(i=>['animals','food','home','vehicles','body'].includes(i.cat)&&!first.includes(i.id)).map(i=>i.id);
+  const weeks=Math.floor((Date.parse(today())-Date.parse(k.since))/6048e5);
+  const ids=shuffle([...first,...rest.slice(0,4*Math.max(0,weeks))]);
   bk={ids,i:0,said:false};bookShow();
 }
 const PH=['اسأله: فين ال{x}؟ وخليه يشاور','قلّد صوتها أو حركتها معاه','قوله الاسم بالعربي وبعدين بالإنجليزي','لو عندكم واحدة في البيت، روحوا هاتوها','اسأله: لونها إيه؟'];
@@ -632,8 +668,8 @@ function renderPx(){
   if(pxTab==='skills'){
     B.innerHTML=kids.map(k=>{const sks=skillsFor(k);if(!sks.length)return `<div class="pc"><h3>${esc(k.name)}</h3><p>في سنه ده بيستخدم «كتاب الصور» مع ماما أو بابا، من غير أسئلة ولا تقييم. المهارات بتبدأ من 3 سنين.</p></div>`;
       const mastered=sks.filter(s=>status(k,s)===2).length;
-      return `<div class="pc"><h3>${esc(k.name)}</h3><p class="mut">اتقن ${mastered} من ${sks.length} مهارات. التقييم ده ليكم بس، والطفل ما بيشوفوش.</p>${sks.map(s=>{const x=S(k,s.id),st=status(k,s),pr=Math.min(1,(Math.min(x.st,s.stages.length)+(x.st<s.stages.length?Math.min(1,x.h.length/10)*.5:0))/s.stages.length);const col=['#9aa7b2','#e0a800','#2e9b55'][st];
-        const sub=x.st>=s.stages.length?'خلّص كل المراحل':`المرحلة ${x.st+1} من ${s.stages.length}: ${s.stages[x.st].d}`+(x.pass.length?' • عدّى المغامرة مرة، فاضل مرة في يوم تاني':'');
+      return `<div class="pc"><h3>${esc(k.name)}</h3><p class="mut">اتقن ${mastered} من ${sks.length} مهارات مفتوحة. التقييم ده ليكم بس، والطفل ما بيشوفوش.${nextSkill(k)?' المحطة الجاية: «'+esc(nextSkill(k).name)+'»، بتتفتح لما يطلع مرحلة في أي مهارة.':''}</p>${sks.map(s=>{const x=S(k,s.id),st=status(k,s),L=stg(k,s),pr=Math.min(1,(Math.min(x.st,L.length)+(x.st<L.length?Math.min(1,x.h.length/6)*.5:0))/L.length);const col=['#9aa7b2','#e0a800','#2e9b55'][st];
+        const sub=x.st>=L.length?'خلّص كل المراحل'+(L.length<s.stages.length?' (فيه مراحل أصعب بتتفتح لما يكمّل 5 سنين)':''):`المرحلة ${x.st+1} من ${L.length}: ${L[x.st].d}`;
         return `<div class="skill"><b>${esc(s.name)}</b><div class="bar"><i style="width:${Math.max(4,pr*100)}%;background:${col}"></i></div><span class="pill s${st}">${STN[st]}</span><div class="sub">${esc(sub)}</div></div>`}).join('')}</div>`}).join('');
   }
   if(pxTab==='off'){
@@ -675,7 +711,7 @@ $('#pxBody').addEventListener('change',e=>{if(e.target.id!=='xImp')return;const 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();try{speechSynthesis.cancel()}catch(e){}}});
 addEventListener('resize',()=>{if(screen==='home')drawMap()});
 // للتجربة بس: يعرض سؤال من مهارة ومرحلة معينة
-window.__khatwa={preview:(sk,st)=>{cur=D.kids[0];S(cur,sk).st=st;sess={steps:[{type:'q',skill:sk}],i:0};show('play');runStep()}};
+window.__khatwa={ok:()=>sess&&sess.q?sess.q.choices.findIndex(c=>c.ok):-1,preview:(sk,st)=>{cur=D.kids[0];S(cur,sk).st=st;sess={steps:[{type:'q',skill:sk}],i:0};show('play');runStep()}};
 renderWho();
 }
 </script>
