@@ -469,6 +469,47 @@ body.kb .stick{bottom:0}
 .ro b{font-size:14px}
 .ro .btn{min-width:44px;padding:4px}
 .ro .btn:disabled{opacity:.3}
+/* v28: printed documents in Super Clean's own identity — white paper, navy builds the page, gold only in the logo ring and the amount due. No gold rules, no cream panels, no Cairo. */
+.paper{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#1d2a2f;background:#fff;font-size:13.5px}
+.paper .ph{background:#fff;color:#1d2a2f;padding:26px 34px 18px;border-bottom:2px solid #0b2a33;align-items:center;gap:18px}
+.paper .pband{display:none}
+.paper .brand{gap:16px}
+.paper .brand svg,.paper .brand img{width:76px;height:76px;padding:0;background:none;border-radius:50%;object-fit:contain;box-shadow:0 0 0 2px #c6a15b}
+.paper .brand b{font-family:Marcellus,"IBM Plex Sans Arabic",serif;font-weight:400;font-size:26px;letter-spacing:1.5px;color:#0b2a33;line-height:1.25}
+.paper .brand b.ar{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;letter-spacing:0}
+.paper .brand small{display:block;color:#5b6a70;font-size:12.5px}
+.paper .brand small.reg,.paper .brand small.ptel{color:#3f4f55;font-size:12px;margin-top:2px}
+.paper .brand small.ptel b{all:unset;font-weight:600;color:#0b2a33}
+.paper .pmeta{text-align:left}
+.paper .ptitle{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;font-size:26px;color:#0b2a33}
+.paper .pno{background:none;border:1px solid #17414d;border-radius:6px;color:#17414d;font-weight:600;font-size:13px;padding:1px 12px;margin-top:6px}
+.paper .pbody{padding:20px 34px 0}
+.paper .pinfo>div{background:#fff;border:1px solid #d6dee1;border-radius:10px}
+.paper .l{color:#6b7a80;font-size:11px;font-weight:500}
+.paper .pinfo b{color:#0b2a33;font-weight:600;font-size:15px}
+.paper .pinfo small{color:#4d5c62}
+.paper th{background:#0b2a33;color:#fff;border:0;font-weight:600;font-size:12.5px;padding:9px 8px}
+.paper th:first-child{border-radius:0 8px 8px 0!important}.paper th:last-child{border-radius:8px 0 0 8px!important}
+.paper td{border-bottom:1px solid #e3e8ea}
+.paper tbody tr:nth-child(even) td{background:none}
+.paper .n,.paper th.n{text-align:left;font-variant-numeric:tabular-nums}
+.paper th:first-child,.paper td:first-child{text-align:center;width:28px;color:#6b7a80}
+.paper th:first-child{color:#fff}
+.paper .ptot{border:1px solid #d6dee1;border-radius:10px;font-variant-numeric:tabular-nums}
+.paper .ptot div{border-bottom:1px solid #e3e8ea}
+.paper .ptot .g{background:#0b2a33;color:#fff;font-size:15px;font-weight:600;align-items:center}
+.paper .ptot .g span:last-child{color:#e8cf95;font-size:20px;font-weight:700}
+.paper .ptot .g:last-child{border-radius:0 0 9px 9px}
+.paper .ptot .due{font-weight:700;color:#0b2a33}
+.paper .pwords{background:none;border:1px dashed #b9c6cb;border-radius:8px;color:#17414d;font-weight:600;font-size:13px;padding:8px 12px}
+.paper .pwords i{display:block;font-style:normal;font-weight:500;font-size:11px;color:#6b7a80}
+.paper .pbank,.paper .pnote{color:#3f4f55}
+.paper .pstamp{width:auto;background:none;border:2px solid #17414d;outline:1px solid #17414d;outline-offset:3px;color:#17414d;font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;font-size:17px;border-radius:10px;padding:3px 16px;opacity:.85;transform:rotate(-6deg);margin:14px 14px 0}
+.paper .psign div{border-top:1px solid #9fb0b6;color:#5b6a70;font-size:12px}
+.paper .pfoot{margin:26px 34px 0;padding-top:12px;border-top:1px solid #d6dee1;color:#5b6a70;font-size:12px;text-align:center}
+.paper .pfoot b{color:#0b2a33;font-size:13px}
+.paper .kp div{background:#fff;border:1px solid #d6dee1}
+.paper h4{color:#0b2a33;font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;border-bottom:1px solid #d6dee1;padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -503,9 +544,10 @@ const egp=v=>fmt(v)+' ج.م';
 const today=()=>new Date().toLocaleDateString('en-CA');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0);
-const APP_V='27';
+const APP_V='28';
 /* what changed in each version; shown once after an update and from Settings ← «إيه الجديد؟». Add a line here with every new version. */
 const CHANGES=[
+  ['28',['شكل جديد للفاتورة وعرض السعر وكشف الحساب بهوية Super Clean: ورقة بيضا، جدول كحلي، الشعار فوق ورقم التليفون جنبه، والفاتورة بتوضح الإجمالي والمدفوع والباقي.']],
   ['27',['ترتيب الأصناف: من المخزن ← «ترتيب الأصناف» حرّكي أي صنف لفوق أو لتحت أو لأول القايمة، والترتيب ده بيظهر في المخزن وفي الفاتورة.']],
   ['26',['اسم الورقة: من الإعدادات ← «بيانات الفاتورة» تقدري تختاري يتكتب فوق «فاتورة بيع» أو «فاتورة (غير ضريبية)» أو «إيصال بيع».','الفاتورة PDF بقت تطلع حتى لو النت ضعيف أو مقطوع.','لو فيه تعديلات لسه ما اترفعتش على الحساب، التطبيق هينبّهك قبل «خروج» عشان ما تضيعش.','في الإعدادات ← «نسخة احتياطية»: بقيتي تشوفي المساحة المستخدمة على الموبايل.','زرار «شارك التطبيق» اتشال، والتطبيق بقى للمحل بس.']],
   ['25',['ختم «تم التحصيل» على الفاتورة بقى بني فاتح بدل الأخضر، وكمان العلامات الخضرا في التطبيق بقت بني على ألوان الشعار.']],
@@ -1066,7 +1108,7 @@ const fileBase=()=>String(st().shop||'SuperClean').trim().replace(/\s+/g,'-').re
 async function pdfOut(html,name,btn,share){
   btn&&(btn.disabled=true);toast('جاري تجهيز ملف PDF…');const box=$('#pdfbox');
   try{const H=await loadH2P();try{await document.fonts.ready}catch(e){}
-    box.innerHTML=html;const el=box.firstElementChild;el.style.width='748px';
+    box.innerHTML=html;const el=box.firstElementChild;el.style.width='748px';try{await Promise.all(['400 14px "IBM Plex Sans Arabic"','600 14px "IBM Plex Sans Arabic"','700 14px "IBM Plex Sans Arabic"','600 20px "Reem Kufi"','20px Marcellus'].map(f=>document.fonts.load(f)))}catch(e){}
     await Promise.all([...el.querySelectorAll('img')].map(m=>m.complete?0:new Promise(r=>{m.onload=m.onerror=r})));pdfPrep(el);
     const blob=await H().set({margin:[6,6,6,6],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.pbot','.psign','.pfoot','.kp']}}).from(el).outputPdf('blob');
     box.innerHTML='';
@@ -1103,19 +1145,19 @@ function words(v){const n=Math.round(Math.max(0,num(v))*100),L=Math.floor(n/100)
 const brandMark=()=>logoSrc()?`<img src="${logoSrc()}" alt="">`:SC_FULL;
 function paper(title,no,body){const s=st(),k=SKINS[skin()],ph=[s.phone,s.phone2].filter(Boolean),reg=[s.crn?'سجل تجاري: '+s.crn:'',s.taxid?'بطاقة ضريبية: '+s.taxid:''].filter(Boolean).join('  ·  ');
   return `<div class="paper" style="--pc:${k.p};--pd:${k.d};--pa:${k.a};--ps:${k.s}">
-  <div class="ph"><div class="brand">${brandMark()}<div><b>${esc(s.shop||'Super Clean')}</b>${s.tag?`<small>${esc(s.tag)}</small>`:''}${reg?`<small class="reg">${esc(reg)}</small>`:''}</div></div>
+  <div class="ph"><div class="brand">${brandMark()}<div><b${/[\u0600-\u06FF]/.test(s.shop||'')?' class="ar"':''}>${esc(s.shop||'Super Clean')}</b>${s.tag?`<small>${esc(s.tag)}</small>`:''}${reg?`<small class="reg">${esc(reg)}</small>`:''}${ph.length?`<small class="ptel">تليفون: <b dir="ltr">${ph.map(esc).join('  |  ')}</b></small>`:''}</div></div>
   <div class="pmeta"><div class="ptitle">${title}</div>${no?`<div class="pno">${no}</div>`:''}</div></div><div class="pband"></div>
   <div class="pbody">${body}</div>
-  <div class="pfoot">${esc(s.footer)}${ph.length?`<br>للتواصل والطلبات: <b dir="ltr">${ph.map(esc).join('  |  ')}</b>`:''}${s.address?`<br>${esc(s.address)}`:''}</div></div>`}
+  <div class="pfoot">${esc(s.footer)}${s.address?`<br>${esc(s.address)}`:''}</div></div>`}
 function invDoc(i,q){
   const s=st(),c=S.customers[i.cust]||{},full=!q&&num(i.total)>0&&due(i)<=0,vd=num(i.valid)||num(s.qvalid)||7;
   return paper(q?'عرض سعر':docTitle(),`رقم ${esc(i.no)}`,`<div class="pinfo"><div><i class="l">${q?'مقدَّم إلى':'العميل'}</i><b>${esc(i.custName)}</b>${i.custPhone?`<small dir="ltr">${esc(i.custPhone)}</small>`:''}${c.address?`<small>${esc(c.address)}</small>`:''}</div>
   <div><i class="l">التاريخ</i><b>${esc(dmy(i.date))}</b></div><div><i class="l">${q?'صالح لمدة':'طريقة الدفع'}</i><b>${q?`${fmt(vd)} يوم`:esc(i.pay||'نقدي')}</b></div></div>
   <table><thead><tr><th>م</th><th>الصنف</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
   ${(i.lines||[]).map((l,k)=>`<tr><td>${k+1}</td><td>${esc(l.name)}</td><td>${esc(l.unit)}</td><td class="n">${fmt(l.qty)}</td><td class="n">${fmt(l.price)}</td><td class="n">${fmt(num(l.qty)*num(l.price))}</td></tr>`).join('')}</tbody></table>
-  <div class="pbot"><div class="pleft"><div class="pwords">${esc(words(i.total))}</div>${s.bank?`<p class="pbank"><b>بيانات التحويل:</b> ${esc(s.bank)}</p>`:''}${i.notes?`<p class="pnote"><b>ملاحظات:</b> ${esc(i.notes)}</p>`:''}${full?'<div class="pstamp">تم التحصيل</div>':''}</div>
+  <div class="pbot"><div class="pleft"><div class="pwords"><i>المبلغ بالحروف</i>${esc(words(i.total))}</div>${s.bank?`<p class="pbank"><b>بيانات التحويل:</b> ${esc(s.bank)}</p>`:''}${i.notes?`<p class="pnote"><b>ملاحظات:</b> ${esc(i.notes)}</p>`:''}${full?'<div class="pstamp">تم التحصيل</div>':''}</div>
   <div class="ptot">${num(i.discount)?`<div><span>الإجمالي</span><span>${egp(i.sub)}</span></div><div><span>خصم</span><span>${egp(i.discount)}</span></div>`:''}
-  <div class="g"><span>${q?'الإجمالي':'المطلوب'}</span><span>${egp(i.total)}</span></div>${!q&&num(i.paid)>0&&due(i)>0?`<div><span>المدفوع</span><span>${egp(i.paid)}</span></div><div><span>الباقي</span><span>${egp(due(i))}</span></div>`:''}</div></div>
+  ${q?`<div class="g"><span>الإجمالي</span><span>${egp(i.total)}</span></div>`:`<div class="due"><span>إجمالي الفاتورة</span><span>${egp(i.total)}</span></div><div><span>المدفوع</span><span>${egp(i.paid)}</span></div><div class="g"><span>الباقي المطلوب</span><span>${egp(due(i))}</span></div>`}</div></div>
   <div class="psign"><div>${q?'اعتماد العميل':'توقيع المستلم'}</div><div>الختم والتوقيع</div></div>`)}
 function stmtDoc(cid){const c=S.customers[cid]||{},iv=invs().filter(i=>i.cust===cid).reverse(),T=sum(iv,i=>i.total),P=sum(iv,i=>i.paid),D=sum(iv,due);
   return paper('كشف حساب',`حتى ${esc(dmy(today()))}`,`<div class="pinfo"><div><i class="l">العميل</i><b>${esc(c.name)}</b>${c.phone?`<small dir="ltr">${esc(c.phone)}</small>`:''}${c.address?`<small>${esc(c.address)}</small>`:''}</div><div><i class="l">عدد الفواتير</i><b>${iv.length}</b></div><div><i class="l">الباقي عليه</i><b>${egp(D)}</b></div></div>
