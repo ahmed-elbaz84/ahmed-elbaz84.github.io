@@ -172,19 +172,19 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;
 // ⭐ مراجعتي: كروت من غلطات الطالب نفسه. بترجع بعد يوم، 3 أيام، أسبوع، شهر.
 // type "c" = اختيار، "w" = كتابة. a = الإجابات المقبولة (أول واحدة هي اللي بتظهر).
 const REVIEW = [
-  { id:"cur1", t:"w", q:"اكتب السعر بالكلام: €9", a:["nine euros"], say:"nine euros", why:"أي رقم غير one بياخد s على العملة: euros. واتكتب nine كده: n-i-n-e." },
-  { id:"cur2", t:"w", q:"اكتب السعر بالكلام: €15", a:["fifteen euros"], say:"fifteen euros", why:"15 مش one، يبقى euros بـ s." },
-  { id:"cur3", t:"w", q:"اكتب السعر بالكلام: £1", a:["one pound","a pound"], say:"one pound", why:"one بس هي اللي من غير s. ولازم تقول العملة: pound." },
-  { id:"cur4", t:"w", q:"اكتب السعر بالكلام: $12", a:["twelve dollars"], say:"twelve dollars", why:"twelve بتتكتب كده: t-w-e-l-v-e. ومعاها dollars بـ s." },
+  { id:"cur1", t:"w", q:"Write the price in words: €9", h:"اكتب السعر بالكلام", a:["nine euros"], say:"nine euros", why:"أي رقم غير one بياخد s على العملة: euros. واتكتب nine كده: n-i-n-e." },
+  { id:"cur2", t:"w", q:"Write the price in words: €15", h:"اكتب السعر بالكلام", a:["fifteen euros"], say:"fifteen euros", why:"15 مش one، يبقى euros بـ s." },
+  { id:"cur3", t:"w", q:"Write the price in words: £1", h:"اكتب السعر بالكلام", a:["one pound","a pound"], say:"one pound", why:"one بس هي اللي من غير s. ولازم تقول العملة: pound." },
+  { id:"cur4", t:"w", q:"Write the price in words: $12", h:"اكتب السعر بالكلام", a:["twelve dollars"], say:"twelve dollars", why:"twelve بتتكتب كده: t-w-e-l-v-e. ومعاها dollars بـ s." },
   { id:"cur5", t:"c", q:"€7 = ?", o:["seven euro","seven euros"], a:["seven euros"], say:"seven euros", why:"مش one؟ يبقى s." },
   { id:"its1", t:"c", q:"How much is this lamp? — ___ €20.", o:["It's","They're"], a:["It's"], say:"It's twenty euros.", why:"حاجة واحدة (lamp) ← It's." },
   { id:"its2", t:"c", q:"How much are these cups? — ___ €5 each.", o:["It's","They're"], a:["They're"], say:"They're five euros each.", why:"كذا حاجة (cups) ← They're." },
-  { id:"its3", t:"c", q:"أنهي كتابة صح؟", o:["Its twenty euros.","It's twenty euros."], a:["It's twenty euros."], say:"It's twenty euros.", why:"It's فيها العلامة ' لأنها اختصار It is." },
-  { id:"this1", t:"c", q:"___ pillow is very soft. (قريبة مني، واحدة)", o:["This","That","These","Those"], a:["This"], say:"This pillow is very soft.", why:"واحدة + قريبة ← this. (that للواحدة البعيدة)" },
-  { id:"this2", t:"c", q:"___ bags are beautiful. (بعيدة، كتير)", o:["This","That","These","Those"], a:["Those"], say:"Those bags are beautiful.", why:"كتير + بعيد ← those." },
-  { id:"pos1", t:"w", q:"\"دول جينز جوزيبي\" ← They're Giuseppe___ jeans. (اكتب الجملة كلها)", a:["they're giuseppe's jeans","they are giuseppe's jeans"], say:"They're Giuseppe's jeans.", why:"الـ 's بتلزق في الشخص: Giuseppe's." },
-  { id:"pos2", t:"w", q:"\"ده جاكت كيت\" (اكتب الجملة كلها)", a:["it's kate's jacket","it is kate's jacket"], say:"It's Kate's jacket.", why:"Kate (كيت) و jacket. والـ 's على كيت." },
-  { id:"pos3", t:"c", q:"قميص أحمد = ?", o:["shirt Ahmed's","Ahmed's shirt","Ahmed shirt's"], a:["Ahmed's shirt"], say:"Ahmed's shirt", why:"الشخص + 's + الحاجة." },
+  { id:"its3", t:"c", q:"Which is correct?", h:"أنهي كتابة صح؟", o:["Its twenty euros.","It's twenty euros."], a:["It's twenty euros."], say:"It's twenty euros.", why:"It's فيها العلامة ' لأنها اختصار It is." },
+  { id:"this1", t:"c", q:"___ pillow is very soft. (near, one)", h:"قريبة مني، وحاجة واحدة", o:["This","That","These","Those"], a:["This"], say:"This pillow is very soft.", why:"واحدة + قريبة ← this. (that للواحدة البعيدة)" },
+  { id:"this2", t:"c", q:"___ bags are beautiful. (far, many)", h:"بعيدة، وكذا حاجة", o:["This","That","These","Those"], a:["Those"], say:"Those bags are beautiful.", why:"كتير + بعيد ← those." },
+  { id:"pos1", t:"w", q:"Write the full sentence: They're Giuseppe___ jeans.", h:"اكتب الجملة كلها: دول جينز جوزيبي", a:["they're giuseppe's jeans","they are giuseppe's jeans"], say:"They're Giuseppe's jeans.", why:"الـ 's بتلزق في الشخص: Giuseppe's." },
+  { id:"pos2", t:"w", q:"Write in English:", h:"ده جاكت كيت", a:["it's kate's jacket","it is kate's jacket"], say:"It's Kate's jacket.", why:"Kate (كيت) و jacket. والـ 's على كيت." },
+  { id:"pos3", t:"c", q:"Ahmed + shirt = ?", h:"قميص أحمد", o:["shirt Ahmed's","Ahmed's shirt","Ahmed shirt's"], a:["Ahmed's shirt"], say:"Ahmed's shirt", why:"الشخص + 's + الحاجة." },
   { id:"art1", t:"c", q:"___ jeans", o:["a","an","—"], a:["—"], say:"jeans", why:"jeans جمع دايمًا ← مفيش a." },
   { id:"art2", t:"c", q:"___ skirt", o:["a","an","—"], a:["a"], say:"a skirt", why:"مش جمع، وأولها s (مش a e i o u) ← a." },
   { id:"art3", t:"c", q:"___ shoes", o:["a","an","—"], a:["—"], say:"shoes", why:"shoes جمع ← مفيش a." },
@@ -192,9 +192,9 @@ const REVIEW = [
   { id:"art5", t:"c", q:"I usually wear ___ T-shirt.", o:["a","an","a-"], a:["a"], say:"I usually wear a T-shirt.", why:"a لوحدها، ومن غير شَرطة. الشَرطة جوه الكلمة بس: T-shirt." },
   { id:"wr1", t:"c", q:"My sons ___ shoes.", o:["wear","wears"], a:["wear"], say:"My sons wear shoes.", why:"sons كتير (هم) ← wear من غير s. s واحدة بس في الجملة." },
   { id:"wr2", t:"c", q:"My son ___ a coat.", o:["wear","wears"], a:["wears"], say:"My son wears a coat.", why:"son واحد (هو) ← wears." },
-  { id:"wr3", t:"c", q:"أنهي جملة صح؟", o:["My boss he wears a jacket.","My boss wears a jacket."], a:["My boss wears a jacket."], say:"My boss wears a jacket.", why:"My boss معناها أصلًا \"هو\"، متكتبش he كمان." },
-  { id:"wr4", t:"w", q:"\"ابني عادةً بيلبس تيشيرت\" (اكتب الجملة كلها)", a:["my son usually wears a t-shirt","my son usually wears a t shirt","my son usually wears a tshirt"], say:"My son usually wears a T-shirt.", why:"متنساش الفعل wears، و usually قبله." },
-  { id:"cap1", t:"c", q:"أنهي كتابة صح؟", o:["i usually wear jeans.","I usually wear jeans."], a:["I usually wear jeans."], say:"I usually wear jeans.", why:"I (أنا) كبيرة دايمًا." },
+  { id:"wr3", t:"c", q:"Which is correct?", h:"أنهي جملة صح؟", o:["My boss he wears a jacket.","My boss wears a jacket."], a:["My boss wears a jacket."], say:"My boss wears a jacket.", why:"My boss معناها أصلًا \"هو\"، متكتبش he كمان." },
+  { id:"wr4", t:"w", q:"Write in English:", h:"ابني عادةً بيلبس تيشيرت", a:["my son usually wears a t-shirt","my son usually wears a t shirt","my son usually wears a tshirt"], say:"My son usually wears a T-shirt.", why:"متنساش الفعل wears، و usually قبله." },
+  { id:"cap1", t:"c", q:"Which is correct?", h:"أنهي كتابة صح؟", o:["i usually wear jeans.","I usually wear jeans."], a:["I usually wear jeans."], say:"I usually wear jeans.", why:"I (أنا) كبيرة دايمًا." },
 ];
 const DAY = 864e5, GAPS = [1, 3, 7, 30];
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
@@ -250,7 +250,7 @@ function renderReview() {
   const c = queue[0];
   list.innerHTML = `<div class="card"><div class="ar">كارت ${rvDone + 1} من ${total}</div>
     <div class="rv-bar"><div style="width:${Math.round(rvDone / total * 100)}%"></div></div>
-    <div class="rv-q" dir="auto">${esc(c.q)}</div>
+    <div class="rv-q" dir="ltr" style="text-align:left">${esc(c.q)}</div>${c.h ? `<div class="ar" style="margin:-6px 0 10px">${esc(c.h)}</div>` : ""}
     ${c.t === "c" ? `<div class="rv-opts">${c.o.map((o, k) => `<button data-opt="${k}">${esc(o)}</button>`).join("")}</div>`
       : `<input type="text" id="rvIn" autocomplete="off" autocapitalize="off" spellcheck="false" data-rv="1"><div style="margin-top:8px"><button class="rv-go" data-rvcheck="1">صحّح</button></div>`}
     <div id="rvRes"></div></div>`;
