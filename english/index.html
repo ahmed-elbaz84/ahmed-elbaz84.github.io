@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمارين الإنجليزي - سمع وكتابة</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#6b7385; --acc:#2f6fed; --ok:#1f9d55; --bad:#d64545; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:var(--acc); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:4px 0 0; opacity:.9; font-size:.9rem; }
+  main { max-width:760px; margin:auto; padding:12px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px; }
+  .tabs button { border:1px solid #cfd6e6; background:#fff; border-radius:20px; padding:6px 14px; font:inherit; cursor:pointer; }
+  .tabs button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .card { background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .row { display:flex; align-items:center; gap:10px; }
+  .en { direction:ltr; text-align:left; font-size:1.15rem; font-weight:600; flex:1; }
+  .ar { color:var(--muted); font-size:.95rem; }
+  .say { color:#9a5b00; font-size:.95rem; }
+  .btn { border:none; border-radius:10px; padding:8px 10px; font-size:1.1rem; cursor:pointer; background:#eef3ff; }
+  .btn:active { transform:scale(.95); }
+  .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:.9rem; color:var(--muted); }
+  input[type=text] { width:100%; direction:ltr; text-align:left; font:inherit; font-size:1.1rem; padding:8px 10px; border:1px solid #cfd6e6; border-radius:10px; margin-top:8px; }
+  .res { margin-top:6px; font-weight:600; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .note { font-size:.85rem; color:var(--muted); }
+  .warn { background:#fff4e5; color:#8a4b00; padding:8px 12px; border-radius:10px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧 تمارين الإنجليزي - سمع وكتابة</h1>
+  <p>اضغط 🔊 عشان تسمع، و🐢 عشان تسمع ببطء. شغال على الموبايل والكمبيوتر.</p>
+</header>
+<main>
+  <div class="warn" id="noVoice">المتصفح ده مفيهوش صوت. جرّب Chrome أو Edge.</div>
+  <div class="card controls">
+    <label>الصوت: <select id="voiceSel"></select></label>
+    <label><input type="checkbox" id="showAr" checked> اظهر النطق والمعنى</label>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</main>
+<script>
+// الدروس: المعلم بيضيف هنا من ملفات الكورس. كل جملة: [إنجليزي, النطق بالعربي, المعنى]
+const LESSONS = [
+  { title: "التعارف", items: [
+    ["Hello, my name is Ahmed.", "هالو، ماي نيم إز أحمد", "أهلًا، اسمي أحمد"],
+    ["Nice to meet you.", "نايس تو ميت يو", "فرصة سعيدة"],
+    ["Where are you from?", "وير آر يو فروم؟", "إنت منين؟"],
+    ["I am from Egypt.", "آي آم فروم إيجيبت", "أنا من مصر"],
+    ["How are you?", "هاو آر يو؟", "إزيك؟"],
+    ["I'm fine, thank you.", "آيم فاين، ثانك يو", "أنا كويس، شكرًا"],
+  ]},
+  { title: "الشغل", items: [
+    ["I am a facility manager.", "آي آم أ فاسيليتي مانيجر", "أنا مدير مرافق"],
+    ["I work for an engineering company.", "آي وورك فور آن إنجينيرينج كومباني", "بشتغل في شركة هندسية"],
+    ["I start work at eight o'clock.", "آي ستارت وورك آت إيت أكلوك", "ببدأ الشغل الساعة 8"],
+    ["I have a meeting today.", "آي هاف أ ميتينج توداي", "عندي اجتماع النهارده"],
+    ["Can you help me, please?", "كان يو هيلب مي، بليز؟", "ممكن تساعدني لو سمحت؟"],
+  ]},
+  { title: "العيلة", items: [
+    ["I have two sons.", "آي هاف تو سانز", "عندي ولدين"],
+    ["I love my family.", "آي لاف ماي فاميلي", "بحب عيلتي"],
+    ["This is my family.", "ذيس إز ماي فاميلي", "دي عيلتي"],
+    ["They are at home.", "ذاي آر آت هوم", "هم في البيت"],
+  ]},
+  { title: "أيام وأرقام", items: [
+    ["Monday, Tuesday, Wednesday", "مانداي، تيوزداي، وِنزداي", "الاتنين، التلات، الأربع"],
+    ["Thursday, Friday, Saturday, Sunday", "ثيرزداي، فرايداي، ساترداي، سانداي", "الخميس، الجمعة، السبت، الحد"],
+    ["one, two, three, four, five", "وان، تو، ثري، فور، فايف", "1، 2، 3، 4، 5"],
+    ["six, seven, eight, nine, ten", "سيكس، سيفن، إيت، ناين، تن", "6، 7، 8، 9، 10"],
+  ]},
+];
+
+const synth = window.speechSynthesis;
+let voices = [];
+const voiceSel = document.getElementById("voiceSel");
+function loadVoices() {
+  if (!synth) { document.getElementById("noVoice").style.display = "block"; return; }
+  voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const saved = localStorage.getItem("eng_voice");
+  voiceSel.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join("") || "<option>افتراضي</option>";
+  const idx = voices.findIndex(v => v.name === saved);
+  if (idx >= 0) voiceSel.value = idx;
+  else { const us = voices.findIndex(v => /en[-_]US/i.test(v.lang)); if (us >= 0) voiceSel.value = us; }
+}
+voiceSel.onchange = () => { const v = voices[voiceSel.value]; if (v) localStorage.setItem("eng_voice", v.name); };
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; } else loadVoices();
+
+function speak(text, slow) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  const v = voices[voiceSel.value]; if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = slow ? 0.6 : 0.9;
+  synth.speak(u);
+}
+
+const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+let current = 0, mode = "listen";
+const tabs = document.getElementById("tabs"), list = document.getElementById("list");
+function renderTabs() {
+  tabs.innerHTML = LESSONS.map((l, i) => `<button data-i="${i}" class="${i === current ? "on" : ""}">${l.title}</button>`).join("")
+    + `<button data-m="listen" class="${mode === "listen" ? "on" : ""}">👂 اسمع واقرا</button>`
+    + `<button data-m="write" class="${mode === "write" ? "on" : ""}">✍️ اسمع واكتب</button>`;
+}
+tabs.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.i) current = +b.dataset.i; if (b.dataset.m) mode = b.dataset.m;
+  render();
+};
+function render() {
+  renderTabs();
+  const showAr = document.getElementById("showAr").checked;
+  const items = LESSONS[current].items;
+  if (mode === "listen") {
+    list.innerHTML = items.map((it, i) => `<div class="card">
+      <div class="row"><button class="btn" data-say="${i}">🔊</button><button class="btn" data-slow="${i}">🐢</button><div class="en">${esc(it[0])}</div></div>
+      ${showAr ? `<div class="say">🗣️ ${esc(it[1])}</div><div class="ar">${esc(it[2])}</div>` : ""}</div>`).join("");
+  } else {
+    list.innerHTML = `<div class="note card">اسمع الجملة واكتبها بالإنجليزي، وبعدين اضغط Enter أو "صحّح". الحروف الكبيرة والعلامات مش مهمة.</div>`
+      + items.map((it, i) => `<div class="card">
+      <div class="row"><button class="btn" data-say="${i}">🔊</button><button class="btn" data-slow="${i}">🐢</button>
+      <div class="ar" style="flex:1">${showAr ? esc(it[2]) : "جملة " + (i + 1)}</div><button class="btn" data-check="${i}">صحّح</button></div>
+      <input type="text" id="in${i}" autocomplete="off" autocapitalize="off" spellcheck="false" data-enter="${i}">
+      <div class="res" id="res${i}"></div></div>`).join("");
+  }
+}
+function check(i) {
+  const it = LESSONS[current].items[i], val = document.getElementById("in" + i).value, res = document.getElementById("res" + i);
+  if (!val.trim()) return;
+  if (norm(val) === norm(it[0])) { res.className = "res ok"; res.textContent = "✅ ممتاز! صح"; }
+  else {
+    const want = norm(it[0]).split(" "), got = norm(val).split(" ");
+    const marked = want.map((w, k) => got[k] === w ? w : `<u>${w}</u>`).join(" ");
+    res.className = "res bad"; res.innerHTML = `❌ قريب! الصح: <span dir="ltr">${marked}</span> <span class="note">(الكلمات اللي تحتها خط راجعها)</span>`;
+  }
+}
+list.onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const items = LESSONS[current].items;
+  if (b.dataset.say) speak(items[b.dataset.say][0], false);
+  if (b.dataset.slow) speak(items[b.dataset.slow][0], true);
+  if (b.dataset.check) check(+b.dataset.check);
+};
+list.onkeydown = e => { if (e.key === "Enter" && e.target.dataset.enter) check(+e.target.dataset.enter); };
+document.getElementById("showAr").onchange = render;
+render();
+</script>
+</body>
+</html>
