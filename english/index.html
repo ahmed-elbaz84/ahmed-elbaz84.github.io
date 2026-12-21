@@ -27,13 +27,22 @@
   .res { margin-top:6px; font-weight:600; }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
   .note { font-size:.85rem; color:var(--muted); }
+  .rv-q { font-size:1.15rem; font-weight:600; margin:4px 0 10px; }
+  .rv-opts { display:flex; gap:8px; flex-wrap:wrap; }
+  .rv-opts button, .rv-go { font:inherit; font-size:1.05rem; min-height:44px; padding:6px 16px; border-radius:10px; border:1px solid #cfd6e6; background:#fff; cursor:pointer; direction:ltr; }
+  .rv-go { background:var(--acc); color:#fff; border-color:var(--acc); direction:rtl; }
+  .rv-bar { height:8px; background:#e3e8f3; border-radius:4px; overflow:hidden; margin:6px 0 2px; }
+  .rv-bar div { height:100%; background:var(--ok); }
+  .rv-why { margin-top:8px; font-size:.95rem; }
+  #tabs button[data-m=review] { border-color:#e0a100; }
+  #tabs button[data-m=review].on { background:#e0a100; border-color:#e0a100; }
   .warn { background:#fff4e5; color:#8a4b00; padding:8px 12px; border-radius:10px; display:none; }
 </style>
 </head>
 <body>
 <header>
   <h1>🎧 تمارين الإنجليزي - سمع وكتابة</h1>
-  <p>اضغط 🔊 عشان تسمع، و🐢 عشان تسمع ببطء. شغال على الموبايل والكمبيوتر.</p>
+  <p>ابدأ كل يوم بـ ⭐ مراجعتي (5 دقايق). اضغط 🔊 عشان تسمع، و🐢 عشان تسمع ببطء.</p>
 </header>
 <main>
   <div class="warn" id="noVoice">المتصفح ده مفيهوش صوت. جرّب Chrome أو Edge.</div>
@@ -160,21 +169,61 @@ function speak(text, slow) {
 const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
-let current = 0, mode = "listen";
+// ⭐ مراجعتي: كروت من غلطات الطالب نفسه. بترجع بعد يوم، 3 أيام، أسبوع، شهر.
+// type "c" = اختيار، "w" = كتابة. a = الإجابات المقبولة (أول واحدة هي اللي بتظهر).
+const REVIEW = [
+  { id:"cur1", t:"w", q:"اكتب السعر بالكلام: €9", a:["nine euros"], say:"nine euros", why:"أي رقم غير one بياخد s على العملة: euros. واتكتب nine كده: n-i-n-e." },
+  { id:"cur2", t:"w", q:"اكتب السعر بالكلام: €15", a:["fifteen euros"], say:"fifteen euros", why:"15 مش one، يبقى euros بـ s." },
+  { id:"cur3", t:"w", q:"اكتب السعر بالكلام: £1", a:["one pound","a pound"], say:"one pound", why:"one بس هي اللي من غير s. ولازم تقول العملة: pound." },
+  { id:"cur4", t:"w", q:"اكتب السعر بالكلام: $12", a:["twelve dollars"], say:"twelve dollars", why:"twelve بتتكتب كده: t-w-e-l-v-e. ومعاها dollars بـ s." },
+  { id:"cur5", t:"c", q:"€7 = ?", o:["seven euro","seven euros"], a:["seven euros"], say:"seven euros", why:"مش one؟ يبقى s." },
+  { id:"its1", t:"c", q:"How much is this lamp? — ___ €20.", o:["It's","They're"], a:["It's"], say:"It's twenty euros.", why:"حاجة واحدة (lamp) ← It's." },
+  { id:"its2", t:"c", q:"How much are these cups? — ___ €5 each.", o:["It's","They're"], a:["They're"], say:"They're five euros each.", why:"كذا حاجة (cups) ← They're." },
+  { id:"its3", t:"c", q:"أنهي كتابة صح؟", o:["Its twenty euros.","It's twenty euros."], a:["It's twenty euros."], say:"It's twenty euros.", why:"It's فيها العلامة ' لأنها اختصار It is." },
+  { id:"this1", t:"c", q:"___ pillow is very soft. (قريبة مني، واحدة)", o:["This","That","These","Those"], a:["This"], say:"This pillow is very soft.", why:"واحدة + قريبة ← this. (that للواحدة البعيدة)" },
+  { id:"this2", t:"c", q:"___ bags are beautiful. (بعيدة، كتير)", o:["This","That","These","Those"], a:["Those"], say:"Those bags are beautiful.", why:"كتير + بعيد ← those." },
+  { id:"pos1", t:"w", q:"\"دول جينز جوزيبي\" ← They're Giuseppe___ jeans. (اكتب الجملة كلها)", a:["they're giuseppe's jeans","they are giuseppe's jeans"], say:"They're Giuseppe's jeans.", why:"الـ 's بتلزق في الشخص: Giuseppe's." },
+  { id:"pos2", t:"w", q:"\"ده جاكت كيت\" (اكتب الجملة كلها)", a:["it's kate's jacket","it is kate's jacket"], say:"It's Kate's jacket.", why:"Kate (كيت) و jacket. والـ 's على كيت." },
+  { id:"pos3", t:"c", q:"قميص أحمد = ?", o:["shirt Ahmed's","Ahmed's shirt","Ahmed shirt's"], a:["Ahmed's shirt"], say:"Ahmed's shirt", why:"الشخص + 's + الحاجة." },
+  { id:"art1", t:"c", q:"___ jeans", o:["a","an","—"], a:["—"], say:"jeans", why:"jeans جمع دايمًا ← مفيش a." },
+  { id:"art2", t:"c", q:"___ skirt", o:["a","an","—"], a:["a"], say:"a skirt", why:"مش جمع، وأولها s (مش a e i o u) ← a." },
+  { id:"art3", t:"c", q:"___ shoes", o:["a","an","—"], a:["—"], say:"shoes", why:"shoes جمع ← مفيش a." },
+  { id:"art4", t:"c", q:"___ egg", o:["a","an","—"], a:["an"], say:"an egg", why:"أولها e ← an." },
+  { id:"art5", t:"c", q:"I usually wear ___ T-shirt.", o:["a","an","a-"], a:["a"], say:"I usually wear a T-shirt.", why:"a لوحدها، ومن غير شَرطة. الشَرطة جوه الكلمة بس: T-shirt." },
+  { id:"wr1", t:"c", q:"My sons ___ shoes.", o:["wear","wears"], a:["wear"], say:"My sons wear shoes.", why:"sons كتير (هم) ← wear من غير s. s واحدة بس في الجملة." },
+  { id:"wr2", t:"c", q:"My son ___ a coat.", o:["wear","wears"], a:["wears"], say:"My son wears a coat.", why:"son واحد (هو) ← wears." },
+  { id:"wr3", t:"c", q:"أنهي جملة صح؟", o:["My boss he wears a jacket.","My boss wears a jacket."], a:["My boss wears a jacket."], say:"My boss wears a jacket.", why:"My boss معناها أصلًا \"هو\"، متكتبش he كمان." },
+  { id:"wr4", t:"w", q:"\"ابني عادةً بيلبس تيشيرت\" (اكتب الجملة كلها)", a:["my son usually wears a t-shirt","my son usually wears a t shirt","my son usually wears a tshirt"], say:"My son usually wears a T-shirt.", why:"متنساش الفعل wears، و usually قبله." },
+  { id:"cap1", t:"c", q:"أنهي كتابة صح؟", o:["i usually wear jeans.","I usually wear jeans."], a:["I usually wear jeans."], say:"I usually wear jeans.", why:"I (أنا) كبيرة دايمًا." },
+];
+const DAY = 864e5, GAPS = [1, 3, 7, 30];
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+let srs = {}; try { srs = JSON.parse(localStorage.getItem("eng_srs") || "{}"); } catch (e) {}
+const saveSrs = () => { try { localStorage.setItem("eng_srs", JSON.stringify(srs)); } catch (e) {} };
+const isDue = c => !srs[c.id] || srs[c.id].due <= today();
+let queue = [], rvDone = 0, rvAnswered = false;
+function startReview() { queue = REVIEW.filter(isDue); rvDone = 0; rvAnswered = false; }
+startReview();
+
+let current = 0, mode = queue.length ? "review" : "listen";
 const tabs = document.getElementById("tabs"), list = document.getElementById("list");
 function renderTabs() {
-  tabs.innerHTML = LESSONS.map((l, i) => `<button data-i="${i}" class="${i === current ? "on" : ""}">${l.title}</button>`).join("")
+  const due = REVIEW.filter(isDue).length;
+  tabs.innerHTML = `<button data-m="review" class="${mode === "review" ? "on" : ""}">⭐ مراجعتي${due ? " (" + due + ")" : " ✓"}</button>`
+    + LESSONS.map((l, i) => `<button data-i="${i}" class="${i === current && mode !== "review" ? "on" : ""}">${l.title}</button>`).join("")
     + `<button data-m="listen" class="${mode === "listen" ? "on" : ""}">👂 اسمع واقرا</button>`
     + `<button data-m="write" class="${mode === "write" ? "on" : ""}">✍️ اسمع واكتب</button>`;
 }
 tabs.onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.i) current = +b.dataset.i; if (b.dataset.m) mode = b.dataset.m;
+  if (b.dataset.i) { current = +b.dataset.i; if (mode === "review") mode = "listen"; }
+  if (b.dataset.m) { mode = b.dataset.m; if (mode === "review") startReview(); }
   render();
 };
 function render() {
   renderTabs();
   const showAr = document.getElementById("showAr").checked;
+  if (mode === "review") return renderReview();
   const items = LESSONS[current].items;
   if (mode === "listen") {
     list.innerHTML = items.map((it, i) => `<div class="card">
@@ -189,6 +238,41 @@ function render() {
       <div class="res" id="res${i}"></div></div>`).join("");
   }
 }
+function renderReview() {
+  const total = rvDone + queue.length;
+  if (!queue.length) {
+    const next = REVIEW.map(c => srs[c.id] ? srs[c.id].due : today()).filter(d => d > today()).sort((a, b) => a - b)[0];
+    const when = next ? Math.round((next - today()) / DAY) : 1;
+    list.innerHTML = `<div class="card"><div class="rv-q">🎉 خلّصت مراجعة النهارده!</div>
+      <div class="ar">المراجعة الجاية بعد ${when === 1 ? "يوم" : when === 2 ? "يومين" : when + " أيام"}. دلوقتي ممكن تسمع درس من التبويبات اللي فوق.</div></div>`;
+    renderTabs(); return;
+  }
+  const c = queue[0];
+  list.innerHTML = `<div class="card"><div class="ar">كارت ${rvDone + 1} من ${total}</div>
+    <div class="rv-bar"><div style="width:${Math.round(rvDone / total * 100)}%"></div></div>
+    <div class="rv-q" dir="auto">${esc(c.q)}</div>
+    ${c.t === "c" ? `<div class="rv-opts">${c.o.map((o, k) => `<button data-opt="${k}">${esc(o)}</button>`).join("")}</div>`
+      : `<input type="text" id="rvIn" autocomplete="off" autocapitalize="off" spellcheck="false" data-rv="1"><div style="margin-top:8px"><button class="rv-go" data-rvcheck="1">صحّح</button></div>`}
+    <div id="rvRes"></div></div>`;
+  rvAnswered = false;
+  const inp = document.getElementById("rvIn"); if (inp) inp.focus();
+}
+function answerReview(given) {
+  if (rvAnswered) return; rvAnswered = true;
+  const c = queue[0], ok = c.a.some(a => norm(a) === norm(given) && (c.t === "w" || a === given));
+  const st = srs[c.id] || { lv: 0 };
+  if (ok) { st.lv = Math.min((st.lv || 0) + 1, GAPS.length); st.due = today() + GAPS[st.lv - 1] * DAY; queue.shift(); rvDone++; }
+  else { st.lv = 0; st.due = today() + DAY; queue.push(queue.shift()); }
+  srs[c.id] = st; saveSrs();
+  document.querySelectorAll(".rv-opts button").forEach(b => { b.disabled = true; if (c.a.includes(c.o[+b.dataset.opt])) b.style.background = "#d9f5e3"; });
+  document.getElementById("rvRes").innerHTML = `<div class="res ${ok ? "ok" : "bad"}">${ok ? "✅ صح!" : "❌ الصح: <span dir=\"ltr\">" + esc(c.a[0]) + "</span>"}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-rvsay="1">🔊</button><div class="en">${esc(c.say)}</div></div>
+    <div class="rv-why">💡 ${esc(c.why)}${ok ? "" : " <span class=\"note\">(الكارت ده هيرجعلك تاني في آخر المراجعة، وبكرة كمان)</span>"}</div>
+    <div style="margin-top:10px"><button class="rv-go" data-rvnext="1">التالي ←</button></div>`;
+  rvLast = c.say; speak(c.say, false);
+  const nx = document.querySelector("[data-rvnext]"); if (nx) nx.focus();
+}
+let rvLast = null;
 function check(i) {
   const it = LESSONS[current].items[i], val = document.getElementById("in" + i).value, res = document.getElementById("res" + i);
   if (!val.trim()) return;
@@ -201,12 +285,20 @@ function check(i) {
 }
 list.onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (mode === "review") {
+    const c = queue[0];
+    if (b.dataset.opt) answerReview(c.o[+b.dataset.opt]);
+    if (b.dataset.rvcheck) { const v = document.getElementById("rvIn").value; if (v.trim()) answerReview(v); }
+    if (b.dataset.rvsay) speak(rvLast, false);
+    if (b.dataset.rvnext) render();
+    return;
+  }
   const items = LESSONS[current].items;
   if (b.dataset.say) speak(items[b.dataset.say][0], false);
   if (b.dataset.slow) speak(items[b.dataset.slow][0], true);
   if (b.dataset.check) check(+b.dataset.check);
 };
-list.onkeydown = e => { if (e.key === "Enter" && e.target.dataset.enter) check(+e.target.dataset.enter); };
+list.onkeydown = e => { if (e.key === "Enter" && e.target.dataset.rv) { e.preventDefault(); const v = e.target.value; if (v.trim()) answerReview(v); return; } if (e.key === "Enter" && e.target.dataset.enter) check(+e.target.dataset.enter); };
 document.getElementById("showAr").onchange = render;
 render();
 </script>
