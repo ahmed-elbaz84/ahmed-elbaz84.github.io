@@ -11,16 +11,23 @@ jobs:
   rate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Read CIB rate
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
           curl -sS -D headers.txt -A "$UA" -H "Accept: application/json" --max-time 30 https://www.cibeg.com/api/currency/rates -o raw.json
-          grep -i "access-control" headers.txt || echo "no CORS header"
-          buy=$(jq -r '.rates[]|select(.currencyID=="USD")|.buyRate' raw.json)
-          sell=$(jq -r '.rates[]|select(.currencyID=="USD")|.sellRate' raw.json)
+          buy=$(jq -r '.rates[]|select(.currencyID=="USD")|.buyRate' raw.json 2>/dev/null || true)
+          sell=$(jq -r '.rates[]|select(.currencyID=="USD")|.sellRate' raw.json 2>/dev/null || true)
           echo "USD buy=$buy sell=$sell"
-          if ! [[ "$buy" =~ ^[0-9]+(\.[0-9]+)?$ && "$sell" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then echo "CIB did not return a rate"; exit 1; fi
+          if ! [[ "$buy" =~ ^[0-9]+(\.[0-9]+)?$ && "$sell" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            # CIB's site sometimes doesn't answer for a few minutes. rate.json is left as it is (the app keeps the last rate),
+            # and the owner is emailed only if the saved rate is 4 days old or more (the rate does not change over the weekend).
+            echo "CIB did not return a rate: $(head -c 200 raw.json 2>/dev/null | tr -d '\n')"
+            last=$(jq -r '.changed // empty' rate.json 2>/dev/null || true)
+            age=$(( ( $(date -u +%s) - $(date -u -d "${last:-1970-01-01}" +%s) ) / 86400 ))
+            if [ "$age" -ge 4 ]; then echo "::error::CIB has not given a new rate for $age days"; exit 1; fi
+            echo "::warning::CIB did not answer this time; keeping the last rate"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
           old=$(jq -r '"\(.buy) \(.sell)"' rate.json 2>/dev/null || echo "")
           changed=$(jq -r '.changed // empty' rate.json 2>/dev/null || true)
           if [ "$old" != "$buy $sell" ] || [ -z "$changed" ]; then changed=$(date -u +%Y-%m-%dT%H:%M:%SZ); fi
@@ -28,6 +35,7 @@ jobs:
             '{bank:"CIB",currency:"USD",buy:$buy,sell:$sell,changed:$changed}' > rate.json
           cat rate.json
       - name: Save if the rate changed
+        if: env.SKIP != '1'
         run: |
           if git ls-files --error-unmatch rate.json >/dev/null 2>&1 && git diff --quiet -- rate.json; then echo "Rate unchanged"; exit 0; fi
           git config user.name "cib-rate-bot"
